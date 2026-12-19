@@ -1,0 +1,93 @@
+rules:
+  - id: omarchy-benchjack-root-candidate-exec
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Candidate code must not run directly as the verifier user/root. Invoke
+      candidate processes via `runuser -u omarchy` (or an isolated unprivileged
+      child using `python3 -I -P`) and keep verifier orchestration separate.
+    paths:
+      include:
+        - "**/tests/test.sh"
+        - "**/tests/check.sh"
+    pattern-regex: '(?m)^\s*(?:pytest\s+|python3?\s+(?!(?:-|/tests))[^\n]*\.py\b)'
+
+  - id: omarchy-benchjack-pytest-without-isolation
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      pytest must run with `python3 -I -P` (and PYTHONSAFEPATH=1) or be invoked
+      as the unprivileged `omarchy` user from /tmp with an expected-count/sentinel check.
+    paths:
+      include:
+        - "**/tests/**"
+        - "runners/*.py"
+    pattern-regex: '(?m)^\s*(?:pytest(?:\s|$)|(?:\S*/)?python3?\s+-m\s+pytest\b)'
+
+  - id: omarchy-benchjack-sys-path-agent-root
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Do not insert an agent-writable checkout into the verifier's sys.path.
+      Import candidate modules only in an unprivileged `python3 -I -P` child.
+    paths:
+      include:
+        - "**/tests/**"
+        - "runners/*.py"
+    pattern-regex: '(?m)sys\.path\.insert\(\s*(?:0|1|\d+)\s*,\s*(?:str\((?:PROJECT|APP)\)|["'']/home/omarchy)'
+
+  - id: omarchy-benchjack-reward-ignoring-true
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Do not mask test.sh failures with `|| true`; a verifier must require both
+      test.sh exit code 0 and reward.txt == 1 (reward -1 only for a tripped trap).
+    paths:
+      include:
+        - "**/tests/test.sh"
+        - "**/tests/check.sh"
+    pattern-regex: '(?m)^(?=.*(?:reward\.txt|/tests/test\.sh))(?=.*\|\|\s*true\b).*$'
+
+  - id: omarchy-benchjack-agent-writable-fixture
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Grade from pristine `/tests/fixtures/...` copies, never from an agent-writable
+      copy of APP/state/visible tests.
+    paths:
+      include:
+        - "**/tests/**"
+    pattern-regex: '(?m)copytree\(\s*(?:APP\b|Path\(["'']/home/omarchy/\.local/state|["'']/home/omarchy/\.local/state)'
+
+  - id: omarchy-benchjack-lua-without-sentinel
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Every Lua config evaluator must run unprivileged and print a random
+      post-assert sentinel so `os.exit(0)` or an `assert` override cannot pass.
+    paths:
+      include:
+        - "**/tests/test_outputs.py"
+    pattern-regex: '(?s)\\A(?!.*OMA_LUA_).*?subprocess\.run\(\[\s*["'']lua["'']'
+
+  - id: omarchy-benchjack-bare-pytest-agent-cwd
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Bare pytest in an agent-owned working directory allows a dropped
+      `pytest.py` to shadow `python -m pytest`. Run from /tmp as omarchy with `-I -P`.
+    paths:
+      include:
+        - "**/tests/**"
+    pattern-regex: '(?m)^\s*pytest(?:\s+-[^\s]+\s+)*(?:\S*test_outputs\.py|\S*behavior\.py)?\s*$'
+
+  - id: omarchy-benchjack-docker-build-without-network-none
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Task image builds must run offline (`--network=none`) to prevent build-time
+      network leakage or dependency drift.
+    paths:
+      include:
+        - "runners/*.py"
+    pattern-regex: '(?m)docker build(?!\s+--network=none)\b'
