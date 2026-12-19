@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-v3-09-time-machine-restic-failures"
 description = "Recover missing Time Machine failure records and retention settings"
@@ -13,6 +12,7 @@ difficulty = "hard"
 source_ref = "https://github.com/jankeesvw/omarchy-time-machine"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 600.0
 collect = []
 

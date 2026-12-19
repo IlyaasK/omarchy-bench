@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-dev-73-plain-range-edit"
 description = "Preserve newline conventions when replacing editor selections."
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "https://github.com/omacom/plain"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

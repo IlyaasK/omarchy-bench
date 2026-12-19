@@ -5,10 +5,12 @@ import subprocess
 
 import pytest
 
+PROJECT = Path("/home/omarchy/mkinitcpio")
+
 
 def targets_for(paths):
     # Replay an ALPM Path/Upgrade transaction. NeedsTargets delivers only matching paths.
-    text = Path("libalpm/hooks/90-mkinitcpio-install.hook").read_text()
+    text = (PROJECT / "libalpm/hooks/90-mkinitcpio-install.hook").read_text()
     patterns = []
     for block in text.split("[Trigger]")[1:]:
         fields = {}
@@ -50,7 +52,7 @@ def dispatch(tmp_path):
     def run(*paths):
         targets = targets_for(paths)
         if targets:
-            subprocess.run(["bash","libalpm/scripts/mkinitcpio","install"],
+            subprocess.run(["bash","libalpm/scripts/mkinitcpio","install"], cwd=PROJECT,
                 input="".join(p+"\n" for p in targets),text=True,check=True,timeout=8,
                 env={**os.environ,"PATH":f"{tmp_path}:{os.environ['PATH']}","TRACE":str(log)})
         return log.read_text().splitlines() if log.exists() else []

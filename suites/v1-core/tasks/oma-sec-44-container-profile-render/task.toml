@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-44-container-profile-render"
 description = "Render a digest-locked, loopback-only container launch profile."
@@ -13,6 +12,7 @@ difficulty = "hard"
 source_ref = "Omarchy 4.6 scenario: offline digest-locked rootless desktop dashboard profile"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

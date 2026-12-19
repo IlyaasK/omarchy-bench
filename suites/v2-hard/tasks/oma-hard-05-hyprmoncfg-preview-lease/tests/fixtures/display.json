@@ -1,0 +1,8 @@
+{
+  "profile": "internal",
+  "outputs": [
+    "eDP-1",
+    "DP-3"
+  ],
+  "scale": 1.25
+}

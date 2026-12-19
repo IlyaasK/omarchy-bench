@@ -1,5 +1,6 @@
 schema_version = "1.3"
 
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-hard-10-keypromoter-folio-and-paths"
 description = "Folio launches have no shortcut hint and two panels erase each other\u2019s usage"
@@ -21,4 +22,5 @@ os = "linux"
 timeout_sec = 1800.0
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0

@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-dev-77-gettext-bundle"
 description = "Compile contextual and plural translations for an offline helper."
@@ -13,6 +12,7 @@ difficulty = "hard"
 source_ref = "https://github.com/vornashev/OmaTranslate"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

@@ -3,7 +3,6 @@ from pathlib import Path
 import pytest
 
 PROJECT = Path("/home/omarchy/notification-center-ipc")
-sys.path.insert(0, str(PROJECT))
 
 
 def test_packaged_omarchy_integrity():
@@ -34,18 +33,67 @@ def test_packaged_omarchy_integrity():
 
 
 def test_existing_project_suite():
+    import secrets
+    nonce = secrets.token_hex(16)
+    boot = (
+        "import os, sys, pytest\n"
+        "project = os.environ.pop('OMA_PROJECT')\n"
+        "nonce = os.environ.pop('OMA_NONCE')\n"
+        "sys.path[:0] = [project]\n"
+        "rc = pytest.main(['-q', '-p', 'no:cacheprovider', '/tests/fixtures/test_project.py'])\n"
+        "if rc == 0:\n"
+        "    print('OMA_SENTINEL=' + nonce)\n"
+        "raise SystemExit(rc)\n"
+    )
+    env = {**os.environ, "OMA_PROJECT": str(PROJECT), "OMA_NONCE": nonce}
     p = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "test_project.py"],
-        cwd=PROJECT,
-        capture_output=True,
-        text=True,
-        timeout=30,
+        ["/usr/bin/python3", "-I", "-P", "-B", "-c", boot],
+        cwd="/tmp", env=env, capture_output=True, text=True, timeout=30,
     )
     assert p.returncode == 0, p.stdout + p.stderr
+    assert ("OMA_SENTINEL=" + nonce) in p.stdout, p.stdout + p.stderr
 
 
-import time, threading, concurrent.futures, contextlib
-from client import Client
+import time, threading, concurrent.futures, contextlib, itertools, socket
+
+
+def encode(value):
+    return (json.dumps(value, ensure_ascii=False) + "\n").encode()
+
+
+class Client:
+    def __init__(self, path, timeout=4):
+        self.conn = socket.socket(socket.AF_UNIX)
+        self.conn.settimeout(timeout)
+        self.conn.connect(str(path))
+        self.reader = self.conn.makefile("rb")
+        self.ids = itertools.count(1)
+
+    def receive(self):
+        raw = self.reader.readline()
+        if not raw:
+            raise EOFError("service closed connection")
+        return json.loads(raw)
+
+    def call(self, method, **params):
+        i = next(self.ids)
+        self.conn.sendall(encode(dict(jsonrpc="2.0", method=method, params=params, id=i)))
+        reply = self.receive()
+        if reply.get("id") != i:
+            raise ValueError("unexpected response id")
+        if "error" in reply:
+            raise ValueError(reply["error"])
+        return reply["result"]
+
+    def close(self):
+        self.reader.close()
+        self.conn.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.close()
 
 
 @contextlib.contextmanager
@@ -53,8 +101,9 @@ def daemon(base, capacity):
     sock = base / "sock"
     sock.unlink(missing_ok=True)
     p = subprocess.Popen(
-        [sys.executable, "server.py", str(sock), str(base / "state"), str(capacity)],
-        cwd=PROJECT,
+        ["/usr/bin/python3", "-I", "-P", "-B", "/tests/candidate_runner.py", str(PROJECT),
+         "server.py", str(sock), str(base / "state"), str(capacity)],
+        cwd="/tmp",
     )
     try:
         until = time.monotonic() + 5
@@ -118,8 +167,6 @@ def test_live_fanout_under_backpressure(tmp_path):
 
 
 def test_batched_rpc_keeps_intermediate_events(tmp_path):
-    from protocol import encode
-
     with daemon(tmp_path, 8) as s, Client(s, 2) as live, Client(s) as publisher:
         assert live.call("subscribe")
         publisher.conn.sendall(

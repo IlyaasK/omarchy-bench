@@ -5,6 +5,8 @@ import subprocess
 
 import pytest
 
+PROJECT = Path("/home/omarchy/snap-pac")
+
 
 @pytest.fixture
 def transaction(tmp_path):
@@ -34,7 +36,7 @@ print(100 + sum(cfg.encode()))
             if name in configs:
                 cfg.write_text(configs[name])
         for phase in ("pre","post"):
-            subprocess.run(["bash","scripts/snap-pac", phase], check=True, capture_output=True,
+            subprocess.run(["bash", "scripts/snap-pac", phase], cwd=PROJECT, check=True, capture_output=True,
                      text=True, timeout=8, env={**os.environ,"PATH":f"{tmp_path}:{os.environ['PATH']}","SNAPLOG":str(log)})
         assert not any(Path(f"/tmp/snap-pac-pre_{name}").exists() for name in order)
         return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []

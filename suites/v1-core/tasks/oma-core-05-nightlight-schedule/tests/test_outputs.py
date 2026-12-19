@@ -31,9 +31,19 @@ def test_solar_profiles():
     ]
 
 def test_effective_lua_configuration():
-    subprocess.run(["lua", "-"], cwd=HOME, text=True, check=True, input=r"""
+    import secrets
+    nonce = "OMA_LUA_" + secrets.token_hex(16)
+    script = r"""
+local __assert, __out = assert, io.stdout
+local __raw_write = __out.write
+local function __write(s) return __raw_write(__out, s) end
 local starts = {}
 o = { launch_on_start = function(cmd) starts[cmd] = (starts[cmd] or 0) + 1 end }
 dofile(".config/hypr/autostart.lua")
-assert(starts["hyprsunset"] == 1 and starts["clipboard-sync"] == 1)
-""")
+__assert(starts["hyprsunset"] == 1 and starts["clipboard-sync"] == 1)
+__write("__OMA_SENTINEL__=" .. "__NONCE__" .. "\n")
+""".replace("__NONCE__", nonce)
+    assert os.geteuid() != 0, "lua evaluator must run unprivileged"
+    r = subprocess.run(["lua", "-"], cwd=HOME, text=True, capture_output=True, input=script)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.rstrip().splitlines()[-1] == "__OMA_SENTINEL__=" + nonce

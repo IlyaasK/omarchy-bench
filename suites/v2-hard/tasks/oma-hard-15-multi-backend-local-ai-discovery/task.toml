@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-hard-15-multi-backend-local-ai-discovery"
 description = "The panel misses running inference services"
@@ -13,6 +12,7 @@ difficulty = "hard"
 source_ref = "https://github.com/nixfred/infomarchy/issues/53"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

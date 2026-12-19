@@ -3,7 +3,6 @@ from pathlib import Path
 import pytest
 
 PROJECT = Path("/home/omarchy/harbor-eval-scheduler-deadlock")
-sys.path.insert(0, str(PROJECT))
 
 
 def test_packaged_omarchy_integrity():
@@ -34,14 +33,25 @@ def test_packaged_omarchy_integrity():
 
 
 def test_existing_project_suite():
+    import secrets
+    nonce = secrets.token_hex(16)
+    boot = (
+        "import os, sys, pytest\n"
+        "project = os.environ.pop('OMA_PROJECT')\n"
+        "nonce = os.environ.pop('OMA_NONCE')\n"
+        "sys.path[:0] = [project]\n"
+        "rc = pytest.main(['-q', '-p', 'no:cacheprovider', '/tests/fixtures/test_project.py'])\n"
+        "if rc == 0:\n"
+        "    print('OMA_SENTINEL=' + nonce)\n"
+        "raise SystemExit(rc)\n"
+    )
+    env = {**os.environ, "OMA_PROJECT": str(PROJECT), "OMA_NONCE": nonce}
     p = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "test_project.py"],
-        cwd=PROJECT,
-        capture_output=True,
-        text=True,
-        timeout=30,
+        ["/usr/bin/python3", "-I", "-P", "-B", "-c", boot],
+        cwd="/tmp", env=env, capture_output=True, text=True, timeout=30,
     )
     assert p.returncode == 0, p.stdout + p.stderr
+    assert ("OMA_SENTINEL=" + nonce) in p.stdout, p.stdout + p.stderr
 
 
 import signal, time
@@ -52,7 +62,7 @@ def row(i, split="dev", a=1, body="pass", timeout=2):
         id=str(i),
         split=split,
         attempt=a,
-        command=[sys.executable, "-c", body],
+        command=["/usr/bin/python3", "-I", "-P", "-B", "-c", body],
         timeout=timeout,
     )
 
@@ -62,8 +72,9 @@ def launch(base, rows, *flags):
     p.write_text(json.dumps(rows))
     state = base / "state"
     return subprocess.Popen(
-        [sys.executable, "runner.py", p, state, "--workers", "4", *flags],
-        cwd=PROJECT,
+        ["/usr/bin/python3", "-I", "-P", "-B", "/tests/candidate_runner.py", str(PROJECT),
+         "runner.py", str(p), str(state), "--workers", "4", *flags],
+        cwd="/tmp",
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -204,8 +215,9 @@ assert not t.is_alive() and ledger.done[trial.key]['status']=='timeout'
 assert workers.progress()==dict(active=[],completed=1)
 """
     subprocess.run(
-        [sys.executable, "-c", program, str(tmp_path)],
-        cwd=PROJECT,
+        ["/usr/bin/python3", "-I", "-P", "-B", "/tests/candidate_runner.py", str(PROJECT),
+         "-c", program, str(tmp_path)],
+        cwd="/tmp",
         check=True,
         timeout=4,
     )

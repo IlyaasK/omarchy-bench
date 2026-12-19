@@ -8,4 +8,4 @@ ENV GOROOT=/opt/go PATH=/opt/go/bin:$PATH GOTOOLCHAIN=local GOPROXY=off GOSUMDB=
 WORKDIR /home/omarchy/elephant
 ADD vendor.tar.gz ./
 COPY --chown=omarchy:omarchy elephant/ ./
-RUN chown omarchy:omarchy . && runuser -u omarchy -- go build -trimpath -o /tmp/elephant ./cmd/elephant && runuser -u omarchy -- go build -trimpath -buildmode=plugin -o /tmp/clipboard.so ./internal/providers/clipboard && runuser -u omarchy -- go test -vet=off -run '^$' ./internal/providers/clipboard && rm -f /tmp/elephant /tmp/clipboard.so
+RUN --mount=type=cache,target=/home/omarchy/.cache/go-build,uid=1001,gid=1001 chown omarchy:omarchy . && runuser -u omarchy -- go build -trimpath -o /tmp/elephant ./cmd/elephant && runuser -u omarchy -- go build -trimpath -buildmode=plugin -o /tmp/clipboard.so ./internal/providers/clipboard && runuser -u omarchy -- go test -vet=off -run '^$' ./internal/providers/clipboard && rm -f /tmp/elephant /tmp/clipboard.so

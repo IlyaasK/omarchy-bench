@@ -217,7 +217,7 @@ def test_bundled_capture(tmp_path):
     import shutil
 
     root = tmp_path / "capture"
-    shutil.copytree(APP / "capture", root)
+    shutil.copytree(Path(__file__).parent / "fixtures" / "capture", root)
     q = {"case": str(root), "op": "report"}
     reply = call(tmp_path, q)
     assert [r["subject"] for r in reply["timeline"]] == [

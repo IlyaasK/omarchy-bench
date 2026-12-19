@@ -3,8 +3,6 @@ from pathlib import Path
 import pytest
 
 PROJECT = Path("/home/omarchy/local-ai-streaming-gateway")
-sys.path.insert(0, str(PROJECT))
-
 
 def test_packaged_omarchy_integrity():
     import hashlib
@@ -34,14 +32,25 @@ def test_packaged_omarchy_integrity():
 
 
 def test_existing_project_suite():
+    import secrets
+    nonce = secrets.token_hex(16)
+    boot = (
+        "import os, sys, pytest\n"
+        "project = os.environ.pop('OMA_PROJECT')\n"
+        "nonce = os.environ.pop('OMA_NONCE')\n"
+        "sys.path[:0] = [project]\n"
+        "rc = pytest.main(['-q', '-p', 'no:cacheprovider', '/tests/fixtures/test_project.py'])\n"
+        "if rc == 0:\n"
+        "    print('OMA_SENTINEL=' + nonce)\n"
+        "raise SystemExit(rc)\n"
+    )
+    env = {**os.environ, "OMA_PROJECT": str(PROJECT), "OMA_NONCE": nonce}
     p = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "test_project.py"],
-        cwd=PROJECT,
-        capture_output=True,
-        text=True,
-        timeout=30,
+        ["/usr/bin/python3", "-I", "-P", "-B", "-c", boot],
+        cwd="/tmp", env=env, capture_output=True, text=True, timeout=30,
     )
     assert p.returncode == 0, p.stdout + p.stderr
+    assert ("OMA_SENTINEL=" + nonce) in p.stdout, p.stdout + p.stderr
 
 
 import contextlib, threading, urllib.request, urllib.error, time, http.client, concurrent.futures, select
@@ -214,17 +223,28 @@ def test_auth_budget_and_startup(tmp_path):
 
 
 def test_refill_clock_and_ceiling():
-    from quota import Quotas
-
-    t = [10]
-    q = Quotas(1, 0.25, lambda: t[0])
-    assert q.admit("a")
-    t[0] += 3
-    assert not q.admit("a")
-    t[0] += 1
-    assert q.admit("a")
-    t[0] += 20
-    assert q.admit("a") and not q.admit("a") and q.admit("b")
+    import secrets
+    nonce = secrets.token_hex(16)
+    program = """import sys
+sys.path[:0] = [sys.argv[1]]
+from quota import Quotas
+t = [10]
+q = Quotas(1, 0.25, lambda: t[0])
+assert q.admit("a")
+t[0] += 3
+assert not q.admit("a")
+t[0] += 1
+assert q.admit("a")
+t[0] += 20
+assert q.admit("a") and not q.admit("a") and q.admit("b")
+print("OMA_SENTINEL=" + sys.argv[2])
+"""
+    proc = subprocess.run(
+        ["/usr/bin/python3", "-I", "-P", "-B", "-c", program, str(PROJECT), nonce],
+        cwd="/tmp", capture_output=True, text=True, timeout=30,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert ("OMA_SENTINEL=" + nonce) in proc.stdout, proc.stdout + proc.stderr
 
 
 def test_all_upstreams_warming(tmp_path):

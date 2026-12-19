@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-35-sudoers-restart-grant"
 description = "Narrow a staged sudoers grant to one exact restart operation."
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "https://github.com/omacom/omarchy/releases/tag/v4.0.2"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

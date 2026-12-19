@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-core-08-elsewhen-built-in"
 description = "Adopt the built-in Elsewhen widget in place"
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "https://github.com/omacom/omarchy/blob/v4.6.0/migrations/1790528634.sh"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

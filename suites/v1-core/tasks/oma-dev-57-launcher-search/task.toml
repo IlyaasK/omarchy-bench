@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-dev-57-launcher-search"
 description = "Restore launcher ranking and literal input paths."
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "https://github.com/basecamp/omarchy/pull/6231"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

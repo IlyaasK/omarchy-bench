@@ -1,5 +1,6 @@
 schema_version = "1.3"
 
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-hard-05-hyprmoncfg-preview-lease"
 description = "The panel claims someone else\u2019s monitor preview and clips Keep"
@@ -21,4 +22,5 @@ os = "linux"
 timeout_sec = 1800.0
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0

@@ -7,7 +7,7 @@ WORKDIR /home/omarchy/yay
 COPY --chown=omarchy:omarchy yay/ ./
 ADD --chown=omarchy:omarchy vendor.tar.gz ./
 USER omarchy
-RUN go build -buildvcs=false -o /tmp/build-check . && rm /tmp/build-check && go test -run "^$" ./pkg/query
+RUN --mount=type=cache,target=/home/omarchy/.cache/go-build,uid=1000,gid=1000 go build -buildvcs=false -o /tmp/build-check . && rm /tmp/build-check && go test -run "^$" ./pkg/query
 USER root
 RUN chown omarchy:omarchy .
 ENTRYPOINT []

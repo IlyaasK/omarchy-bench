@@ -4,6 +4,9 @@ from pathlib import Path
 
 import pytest
 
+PROJECT = Path("/home/omarchy/arch-install-scripts")
+UPSTREAM_TESTS = sorted(Path("/tests/fixtures/upstream_tests").glob("test_*"))
+
 
 @pytest.fixture
 def generate(tmp_path):
@@ -11,7 +14,7 @@ def generate(tmp_path):
     root.mkdir()
     program = tmp_path / "genfstab"
     with program.open("wb") as handle:
-        subprocess.run(["m4", "-P", "genfstab.in"], stdout=handle, check=True)
+        subprocess.run(["m4", "-P", str(PROJECT / "genfstab.in")], stdout=handle, check=True, cwd=PROJECT)
     for name, script in {
         "mountpoint": "exit 0",
         "findmnt": """case "$1" in
@@ -60,5 +63,6 @@ def test_bind_and_subvolume_together(generate):
 
 
 def test_upstream_option_helpers():
-    for path in sorted(Path("test").glob("test_*")):
-        subprocess.run(["bash",path],check=True,timeout=8)
+    assert len(UPSTREAM_TESTS) == 3, f"expected 3 pinned upstream tests, got {UPSTREAM_TESTS}"
+    for path in UPSTREAM_TESTS:
+        subprocess.run(["bash", str(path)], cwd=PROJECT, check=True, timeout=8)

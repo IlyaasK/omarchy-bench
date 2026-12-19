@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-47-coredump-boot-join"
 description = "Correlate user-service crashes with per-boot journal evidence."
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "https://wiki.archlinux.org/title/Systemd/Journal"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

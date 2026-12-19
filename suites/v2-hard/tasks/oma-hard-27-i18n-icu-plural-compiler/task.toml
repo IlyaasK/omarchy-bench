@@ -1,4 +1,5 @@
 schema_version = "1.3"
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-hard-27-i18n-icu-plural-compiler"
 description = "Translated command hints lose braces and Polish counts use the wrong form"
@@ -11,6 +12,7 @@ source_ref = "https://github.com/vornashev/OmaTranslate"
 [agent]
 timeout_sec = 2400
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180
 [environment]
 network_mode = "no-network"

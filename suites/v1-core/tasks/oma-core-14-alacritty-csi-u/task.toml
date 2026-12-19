@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-core-14-alacritty-csi-u"
 description = "Distinguish modified Return keys in terminal applications"
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "https://github.com/omacom/omarchy/blob/v4.6.0/config/alacritty/alacritty.toml"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

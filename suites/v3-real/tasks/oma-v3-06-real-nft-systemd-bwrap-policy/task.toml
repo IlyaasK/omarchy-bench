@@ -1,5 +1,6 @@
 schema_version = "1.3"
 
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-v3-06-real-nft-systemd-bwrap-policy"
 description = "Repair offline plugin policy compilation"
@@ -13,9 +14,13 @@ category = "desktop-integration"
 timeout_sec = 1500
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 240
 
 [environment]
 network_mode = "no-network"
 build_timeout_sec = 300
 os = "linux"
+
+[metadata.harbor.lint]
+ignore = ["compose-additional-capabilities"]

@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-hard-18-agent-sandbox-policy-compiler"
 description = "Compiled agent policies disagree across runtimes"
@@ -13,6 +12,7 @@ difficulty = "hard"
 source_ref = "https://github.com/smfworks/lar-agent-resilience/blob/main/SECURITY.md"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

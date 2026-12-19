@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-hard-19-forensic-compromise-reconstruction"
 description = "Reconstruct the workstation incident without losing user evidence"
@@ -13,6 +12,7 @@ difficulty = "hard"
 source_ref = "https://github.com/omacom/omarchy-plugin-marketplace/blob/main/VERIFICATION.md"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

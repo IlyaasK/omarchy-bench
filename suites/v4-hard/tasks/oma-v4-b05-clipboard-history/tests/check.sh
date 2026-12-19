@@ -1,11 +1,13 @@
 #!/bin/bash
-set -eu
+set -euo pipefail
+export PATH=/opt/go/bin:/usr/local/bin:/usr/bin:/bin GOROOT=/opt/go GOMAXPROCS=2 GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local GOFLAGS="-mod=vendor -buildvcs=false -p=2"
+export HOME=/home/omarchy PYTHONSAFEPATH=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
 cd /home/omarchy/elephant
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 pkg=./internal/providers/clipboard
 # Overlay the verifier sources without changing the checkout.
-python3 - "$PWD" "$pkg" "$temp/overlay.json" <<'PYTHON'
+/usr/bin/python3 -I -P -B - "$PWD" "$pkg" "$temp/overlay.json" <<'PYTHON'
 import json,sys
 from pathlib import Path
 src=Path(sys.argv[1])/sys.argv[2]
@@ -19,4 +21,4 @@ done
 mkdir -p "$temp/plugins"
 go build -trimpath -o "$temp/elephant" ./cmd/elephant
 go build -trimpath -buildmode=plugin -o "$temp/plugins/clipboard.so" "$pkg"
-python3 /tests/launcher.py "$temp"
+/usr/bin/python3 -I -P -B /tests/launcher.py "$temp"

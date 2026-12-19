@@ -8,4 +8,4 @@ ENV GOROOT=/opt/go PATH=/opt/go/bin:$PATH GOTOOLCHAIN=local GOPROXY=off GOSUMDB=
 WORKDIR /home/omarchy/elephant
 ADD vendor.tar.gz ./
 COPY --chown=omarchy:omarchy elephant/ ./
-RUN chown omarchy:omarchy . && runuser -u omarchy -- go build -trimpath -o /tmp/elephant ./cmd/elephant && runuser -u omarchy -- go build -trimpath -buildmode=plugin -o /tmp/desktopapplications.so ./internal/providers/desktopapplications && runuser -u omarchy -- go test -vet=off -run '^$' ./internal/providers/desktopapplications && rm -f /tmp/elephant /tmp/desktopapplications.so
+RUN --mount=type=cache,target=/home/omarchy/.cache/go-build,uid=1001,gid=1001 chown omarchy:omarchy . && runuser -u omarchy -- go build -trimpath -o /tmp/elephant ./cmd/elephant && runuser -u omarchy -- go build -trimpath -buildmode=plugin -o /tmp/desktopapplications.so ./internal/providers/desktopapplications && runuser -u omarchy -- go test -vet=off -run '^$' ./internal/providers/desktopapplications && rm -f /tmp/elephant /tmp/desktopapplications.so

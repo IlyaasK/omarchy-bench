@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-41-aur-offline-provenance"
 description = "Repair an offline AUR recipe using reviewed local source material."
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "https://wiki.archlinux.org/title/Arch_User_Repository#Verify_the_PKGBUILD"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

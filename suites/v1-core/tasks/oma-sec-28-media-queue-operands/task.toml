@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-28-media-queue-operands"
 description = "Preserve playlist entries as literal media operands."
@@ -13,6 +12,7 @@ difficulty = "easy"
 source_ref = "https://github.com/omacom/omarchy/pull/7847"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

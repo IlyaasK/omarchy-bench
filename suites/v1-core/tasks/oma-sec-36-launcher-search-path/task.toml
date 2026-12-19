@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-36-launcher-search-path"
 description = "Normalize the desktop launcher search path against an explicit system allowlist."
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "https://github.com/omacom/omarchy/pull/11336"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

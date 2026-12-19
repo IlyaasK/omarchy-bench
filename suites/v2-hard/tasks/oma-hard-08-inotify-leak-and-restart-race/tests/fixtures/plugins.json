@@ -1,0 +1,19 @@
+{
+  "battery": 0,
+  "wifi": 17,
+  "clock": 34,
+  "weather": 51,
+  "bluetooth": 68,
+  "volume": 85,
+  "media": 12,
+  "tray": 29,
+  "notifications": 46,
+  "workspace": 63,
+  "keyboard": 80,
+  "power": 7,
+  "idle": 24,
+  "clipboard": 41,
+  "vpn": 58,
+  "fan": 75,
+  "telemetry": 2
+}

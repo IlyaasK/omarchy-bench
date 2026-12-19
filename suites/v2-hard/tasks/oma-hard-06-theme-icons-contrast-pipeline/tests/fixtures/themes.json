@@ -1,0 +1,17 @@
+{
+  "tokyo": {
+    "icons": {
+      "revision": 3,
+      "names": {
+        "default": "icons/desktop.svg",
+        "files": "icons/folder.svg"
+      }
+    },
+    "palette": {
+      "surface": "#1a1b26",
+      "selection": "#7aa2f7",
+      "text": "#c0caf5",
+      "inverseText": "#15161e"
+    }
+  }
+}

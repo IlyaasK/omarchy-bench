@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-31-clipboard-mime-gate"
 description = "Store only approved clipboard text without shell decoding."
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "Omarchy 4.6 scenario: clipboard history bridge MIME and byte preservation"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

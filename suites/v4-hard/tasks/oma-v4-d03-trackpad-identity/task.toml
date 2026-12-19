@@ -1,4 +1,5 @@
 schema_version = "1.3"
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-v4-d03-trackpad-identity"
 description = "Built-in trackpad discovery and saved preferences"
@@ -9,6 +10,7 @@ category = "desktop-integration"
 [agent]
 timeout_sec = 1500
 [verifier]
+environment_mode = "separate"
 timeout_sec = 240
 [environment]
 network_mode = "no-network"

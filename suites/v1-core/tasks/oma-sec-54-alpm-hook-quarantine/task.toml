@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-54-alpm-hook-quarantine"
 description = "Disable an unapproved transaction hook while retaining its evidence and vendor defaults."
@@ -13,6 +12,7 @@ difficulty = "easy"
 source_ref = "Omarchy 4.6 scenario: staged ALPM administrator hook quarantine"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

@@ -1,8 +1,6 @@
-import sys
-sys.path.insert(0,"/home/omarchy/market-plugin")
-"""Retained panel protocol regressions; runnable from the installation."""
-import pytest
-from panel_client import Panel
+from pathlib import Path
+import runpy, pytest
+Panel = runpy.run_path(str(Path(__file__).with_name("panel_fixture.py")))["Panel"]
 
 def test_protocol_version(tmp_path):
     with Panel(tmp_path) as panel:

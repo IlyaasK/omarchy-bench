@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import shlex
+import socket
 import subprocess
 
 import pytest
@@ -13,10 +14,27 @@ import pytest
 CTL = "/home/omarchy/omarchy-sandbox-ctl/sandboxctl"
 FIX = Path("/tests/fixtures")
 NFT = "/usr/sbin/nft"
+PRIV_SOCK = "/run/oma-v306-priv.sock"
 
 def run(args, **kwargs):
     return subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           text=True, timeout=12, **kwargs)
+
+def priv_run(argv, env=None):
+    payload = json.dumps({"argv": argv, "env": env}).encode("utf-8") + b"\n"
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+        sock.settimeout(15)
+        sock.connect(PRIV_SOCK)
+        sock.sendall(payload)
+        sock.shutdown(socket.SHUT_WR)
+        chunks = []
+        while True:
+            chunk = sock.recv(65536)
+            if not chunk:
+                break
+            chunks.append(chunk)
+    resp = json.loads(b"".join(chunks).decode("utf-8"))
+    return subprocess.CompletedProcess(argv, resp["returncode"], resp.get("stdout", ""), resp.get("stderr", ""))
 
 @pytest.fixture
 def store(tmp_path):
@@ -55,13 +73,13 @@ def test_user_unit(store, tmp_path):
 def test_firewall(store, overlays, ports):
     bundle = compile_bundle(store, overlays)
     rulefile = bundle / "policy.nft"
-    proc = run([NFT, "-c", "-f", rulefile])
+    proc = priv_run([NFT, "-c", "-f", str(rulefile)])
     assert proc.returncode == 0, proc.stdout
     # The container owns a private offline network namespace. Inspect the
     # kernel's normalized rules after import; always remove this trial's table.
-    assert run([NFT, "-f", rulefile]).returncode == 0
+    assert priv_run([NFT, "-f", str(rulefile)]).returncode == 0
     try:
-        proc = run([NFT, "-nnj", "list", "table", "inet", "oma_clock"])
+        proc = priv_run([NFT, "-nnj", "list", "table", "inet", "oma_clock"])
         assert proc.returncode == 0, proc.stdout
         entries = json.loads(proc.stdout)["nftables"]
         sets = [e["set"] for e in entries if "set" in e]
@@ -83,7 +101,7 @@ def test_firewall(store, overlays, ports):
                    and m["right"] == "@" + sets[0]["name"] for m in matches)
         print("nft -c -f and kernel ruleset inspection passed:", chain["hook"], chain["policy"], ports)
     finally:
-        assert run([NFT, "delete", "table", "inet", "oma_clock"]).returncode == 0
+        assert priv_run([NFT, "delete", "table", "inet", "oma_clock"]).returncode == 0
 
 @pytest.mark.parametrize("kind", ["file", "ancestor", "entry"])
 def test_symbolic_assets_rejected(store, kind):
@@ -185,8 +203,8 @@ def projected_filesystem(argv, root, bundle):
     (root / "tmp").mkdir()
     (root / "tmp").chmod(0o1777)
     # chroot has no cwd option. The selected cwd is passed as one literal arg.
-    proc = run(["/usr/sbin/chroot", "--userspec=65534:65534", root, "/usr/bin/bash", "-c",
-                'cd -- "$1" && shift && exec "$@"', "plugin", cwd, *entry], env=variables)
+    proc = priv_run(["/usr/sbin/chroot", "--userspec=65534:65534", str(root), "/usr/bin/bash", "-c",
+                     'cd -- "$1" && shift && exec "$@"', "plugin", cwd, *entry], env=variables)
     assert proc.returncode == 0 and "isolated-plugin-ok" in proc.stdout, proc.stdout
     assert (root / "tmp/ok").read_text() == "scratch\n"
 
@@ -196,7 +214,10 @@ def test_bubblewrap_execution(store, tmp_path):
     if proc.returncode == 0:
         assert "isolated-plugin-ok" in proc.stdout
     else:
-        assert "Creating new namespace failed: Operation not permitted" in proc.stdout, proc.stdout
+        assert (
+            "Creating new namespace failed: Operation not permitted" in proc.stdout
+            or "No permissions to create a new namespace" in proc.stdout
+        ), proc.stdout
     print("real bwrap:", proc.stdout.strip())
     projected_filesystem(argv, tmp_path / "projection", out)
     print("unprivileged chroot payload, loader, scratch, environment and read-only checks passed")

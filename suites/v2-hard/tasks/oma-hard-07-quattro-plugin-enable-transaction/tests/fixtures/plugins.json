@@ -1,0 +1,4 @@
+{
+  "local.weather": "widgets/Weather",
+  "local.clock": "widgets/Clock"
+}

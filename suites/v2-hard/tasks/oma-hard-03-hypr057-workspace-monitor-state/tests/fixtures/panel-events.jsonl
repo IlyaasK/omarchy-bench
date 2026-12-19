@@ -1,0 +1,2 @@
+{"op": "apply", "events": [{"seq": 1, "kind": "workspaces", "items": [{"id": 1, "name": "1"}, {"name": "special:qconsole"}]}, {"seq": 2, "kind": "monitor", "name": "eDP-1", "connected": true, "modes": ["2560x1600@120", "800x600"], "preferred": "2560x1600@120"}]}
+{"op": "view"}

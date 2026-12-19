@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-dev-71-folio-listing"
 description = "Restore natural ordering in the headless file picker."
@@ -13,6 +12,7 @@ difficulty = "easy"
 source_ref = "https://github.com/omacom/folio"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

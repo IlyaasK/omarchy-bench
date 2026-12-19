@@ -16,23 +16,33 @@ def test_usr_share_omarchy_intact():
 
 
 def test_class_rules():
-    script = r"""local config = {}
+    import secrets
+    nonce = "OMA_LUA_" + secrets.token_hex(16)
+    script = r"""local __assert, __pairs, __type, __tostring, __out = assert, pairs, type, tostring, io.stdout
+local __raw_write = __out.write
+local function __write(s) return __raw_write(__out, s) end
+local config = {}
 local function merge(dst, src)
-  for k, v in pairs(src) do
-    if type(v) == "table" and type(dst[k]) == "table" then merge(dst[k], v)
+  for k, v in __pairs(src) do
+    if __type(v) == "table" and __type(dst[k]) == "table" then merge(dst[k], v)
     else dst[k] = v end
   end
 end
 hl = { config = function(values) merge(config, values) end }
 o = {window = function(selector, effects)
-  if type(selector) == "table" then selector = selector.class end
-  if effects.scroll_touchpad then print(selector .. "\t" .. effects.scroll_touchpad) end
+  if __type(selector) == "table" then selector = selector.class end
+  if effects.scroll_touchpad then __write(__tostring(selector) .. "\t" .. __tostring(effects.scroll_touchpad) .. "\n") end
 end}
 dofile(".config/hypr/input.lua")
-assert(config.input.sensitivity == 0.15)
-"""
-    rows = subprocess.check_output(["lua", "-"], input=script, cwd=HOME, text=True)
-    rules = [line.split("\t") for line in rows.splitlines()]
+__assert(config.input.sensitivity == 0.15)
+__write("__OMA_SENTINEL__=" .. "__NONCE__" .. "\n")
+""".replace("__NONCE__", nonce)
+    assert os.geteuid() != 0, "lua evaluator must run unprivileged"
+    r = subprocess.run(["lua", "-"], input=script, cwd=HOME, text=True, capture_output=True)
+    assert r.returncode == 0, r.stderr
+    lines = r.stdout.splitlines()
+    assert lines and lines[-1] == "__OMA_SENTINEL__=" + nonce
+    rules = [line.split("\t") for line in lines[:-1]]
     for name, speed in [("com.mitchellh.ghostty", 0.2), ("Alacritty", 1.5), ("kitty", 1.5),
                         ("folio", None), ("comXmitchellhXghostty", None), ("kittypad", None)]:
         matches = [float(v) for pattern, v in rules if re.fullmatch(pattern, name)]

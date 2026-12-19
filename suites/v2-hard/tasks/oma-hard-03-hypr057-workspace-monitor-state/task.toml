@@ -1,5 +1,6 @@
 schema_version = "1.3"
 
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-hard-03-hypr057-workspace-monitor-state"
 description = "Dock replay loses the console workspace and pins the laptop to VGA"
@@ -21,4 +22,5 @@ os = "linux"
 timeout_sec = 1800.0
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0

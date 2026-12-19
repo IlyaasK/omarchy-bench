@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-39-nft-tailnet-ingress"
 description = "Build a default-deny inet input chain for SSH over the tailnet."
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "Omarchy 4.6 scenario: staged dual-stack workstation ingress policy"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

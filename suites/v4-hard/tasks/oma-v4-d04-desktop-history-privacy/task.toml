@@ -1,4 +1,5 @@
 schema_version = "1.3"
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-v4-d04-desktop-history-privacy"
 description = "Private values appear on desktop history cards"
@@ -9,6 +10,7 @@ category = "privacy"
 [agent]
 timeout_sec = 1500
 [verifier]
+environment_mode = "separate"
 timeout_sec = 240
 [environment]
 network_mode = "no-network"

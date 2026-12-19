@@ -1,0 +1,13 @@
+{
+  "scale": "1.25",
+  "widgets": [
+    "workspaces",
+    "clock",
+    "network",
+    "battery"
+  ],
+  "bar": {
+    "output": "eDP-1",
+    "height": 32
+  }
+}

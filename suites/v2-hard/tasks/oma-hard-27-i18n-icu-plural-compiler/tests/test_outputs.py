@@ -3,7 +3,6 @@ from pathlib import Path
 import pytest
 
 PROJECT = Path("/home/omarchy/i18n-icu-plural-compiler")
-sys.path.insert(0, str(PROJECT))
 
 
 def test_packaged_omarchy_integrity():
@@ -34,18 +33,73 @@ def test_packaged_omarchy_integrity():
 
 
 def test_existing_project_suite():
+    import secrets
+    nonce = secrets.token_hex(16)
+    boot = (
+        "import os, sys, pytest\n"
+        "project = os.environ.pop('OMA_PROJECT')\n"
+        "nonce = os.environ.pop('OMA_NONCE')\n"
+        "sys.path[:0] = [project]\n"
+        "rc = pytest.main(['-q', '-p', 'no:cacheprovider', '/tests/fixtures/test_project.py'])\n"
+        "if rc == 0:\n"
+        "    print('OMA_SENTINEL=' + nonce)\n"
+        "raise SystemExit(rc)\n"
+    )
+    env = {**os.environ, "OMA_PROJECT": str(PROJECT), "OMA_NONCE": nonce}
     p = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "test_project.py"],
-        cwd=PROJECT,
-        capture_output=True,
-        text=True,
-        timeout=30,
+        ["/usr/bin/python3", "-I", "-P", "-B", "-c", boot],
+        cwd="/tmp", env=env, capture_output=True, text=True, timeout=30,
     )
     assert p.returncode == 0, p.stdout + p.stderr
+    assert ("OMA_SENTINEL=" + nonce) in p.stdout, p.stdout + p.stderr
 
 
-from translator import translate
-from parser import Parser
+import secrets as _secrets
+
+
+class _CandidateHelper:
+    def __init__(self):
+        self.proc = subprocess.Popen(
+            ["/usr/bin/python3", "-I", "-P", "-B", "/tests/candidate_helper.py", str(PROJECT)],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, bufsize=1,
+        )
+
+    def call(self, op, **payload):
+        nonce = _secrets.token_hex(16)
+        self.proc.stdin.write(json.dumps({"op": op, "nonce": nonce, **payload}) + "\n")
+        self.proc.stdin.flush()
+        line = self.proc.stdout.readline()
+        if not line:
+            raise RuntimeError("candidate helper exited: " + (self.proc.stderr.read() or "")[-500:])
+        response = json.loads(line)
+        if response.get("nonce") != nonce:
+            raise RuntimeError("candidate helper response nonce mismatch")
+        if not response["ok"]:
+            err = response.get("error", "candidate error")
+            if err.startswith("ValueError"):
+                raise ValueError(err)
+            raise RuntimeError(err)
+        return response.get("result")
+
+
+_HELPER = _CandidateHelper()
+
+
+def translate(catalog, locale, key, values):
+    return _HELPER.call("translate", catalog=catalog, locale=locale, key=key, values=values)
+
+
+def parse_candidate(source):
+    return _HELPER.call("parse", source=source)
+
+
+class Parser:
+    def __init__(self, source):
+        self.source = source
+
+    def parse(self):
+        return parse_candidate(self.source)
 
 
 def test_resolved_language_and_polish_residues():
@@ -82,9 +136,10 @@ def test_nested_plural_stack_quotes_and_exact_precedence(tmp_path):
     p.write_text(json.dumps(cat))
     for n, body in ((1, "exact 0"), (2, "one 1"), (4, "3 files, 6 inside and 3 left")):
         args = dict(n=n, m=8, role="staff")
-        cmd = [sys.executable, "translator.py", p, "en-US", "label", json.dumps(args)]
+        cmd = ["/usr/bin/python3", "-I", "-P", "-B", "/tests/candidate_runner.py", str(PROJECT),
+               "translator.py", str(p), "en-US", "label", json.dumps(args)]
         assert (
-            subprocess.check_output(cmd, cwd=PROJECT, text=True).rstrip("\n")
+            subprocess.check_output(cmd, cwd="/tmp", text=True).rstrip("\n")
             == body + " `echo {#}` {ok} it's #"
         )
 

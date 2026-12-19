@@ -56,11 +56,82 @@ def test_per_output_bindings_and_events(tmp_path):
         match = re.search(pattern, text, re.MULTILINE | re.DOTALL)
         assert match, pattern
         return match[0]
-    host = block(r"^[ \t]*Connections\s*\{\s*target:\s*Hyprland\s+function onRawEvent\(.*?^[ \t]*\}", bar)
-    binding = block(r"^[ \t]*readonly property bool underFullscreen:.*?^[ \t]*\}", panel)
-    geometry = block(r"^[ \t]*Connections\s*\{\s*target:\s*barWindow\.screen\s+.*?^[ \t]*\}", panel)
+
+    def balanced_from(text, open_index):
+        depth = 0
+        index = open_index
+        quote = None
+        escaped = False
+        line_comment = False
+        block_comment = False
+        while index < len(text):
+            char = text[index]
+            nxt = text[index + 1] if index + 1 < len(text) else ""
+            if line_comment:
+                if char == "\n":
+                    line_comment = False
+                index += 1
+                continue
+            if block_comment:
+                if char == "*" and nxt == "/":
+                    block_comment = False
+                    index += 2
+                else:
+                    index += 1
+                continue
+            if quote is not None:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == quote:
+                    quote = None
+                index += 1
+                continue
+            if char == "/" and nxt == "/":
+                line_comment = True
+                index += 2
+                continue
+            if char == "/" and nxt == "*":
+                block_comment = True
+                index += 2
+                continue
+            if char in ('"', "'", "`"):
+                quote = char
+                index += 1
+                continue
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+                if depth == 0:
+                    return text[open_index:index + 1]
+            index += 1
+        raise AssertionError("unbalanced QML block")
+
+    def find_blocks(pattern, text, required=()):
+        found = []
+        for match in re.finditer(pattern, text, re.MULTILINE):
+            brace = text.find("{", match.start())
+            assert brace >= 0, pattern
+            block_text = balanced_from(text, brace)
+            candidate = text[match.start():brace + len(block_text)]
+            if all(needle in candidate for needle in required):
+                found.append(candidate)
+        return found
+
+    hosts = find_blocks(r"^[ \t]*Connections\s*\{", bar, ("target: Hyprland", "function onRawEvent"))
+    assert hosts, "Hyprland onRawEvent Connections block not found"
+    host = hosts[0]
+    bindings = find_blocks(r"^[ \t]*readonly property bool underFullscreen\s*:", panel)
+    assert bindings, "underFullscreen binding not found"
+    binding = bindings[0]
+    geometries = find_blocks(r"^[ \t]*Connections\s*\{", panel, ("target: barWindow.screen", "function onGeometryChanged"))
+    assert geometries, "barWindow.screen geometry Connections block not found"
+    geometry = geometries[0]
     mask = block(r"^[ \t]*mask:[^\n]+", panel)
-    regions = re.findall(r"^[ \t]*Region\s*\{.*?^[ \t]*\}", panel, re.MULTILINE | re.DOTALL)
+    regions = find_blocks(r"^[ \t]*Region\s*\{", panel)
+    assert regions, "Region blocks not found"
     # Offscreen has no layer-shell backend. Project the live bindings and real
     # Region objects, substituting only the hardware event/model source.
     body = "\n".join([binding, geometry, re.sub(r"^([ \t]*)mask:", r"\1property var mask:", mask), *regions])

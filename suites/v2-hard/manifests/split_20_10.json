@@ -1,4 +1,46 @@
 {
+  "schema": "omarchy-bench.split.v2",
+  "historical_name": null,
+  "note": "actual partition: 10 locked_eval / 20 climb; legacy keys retained for compatibility",
+  "counts": {
+    "locked_eval": 10,
+    "climb": 20,
+    "total": 30
+  },
+  "locked_eval": [
+    "oma-hard-03-hypr057-workspace-monitor-state",
+    "oma-hard-06-theme-icons-contrast-pipeline",
+    "oma-hard-09-splash-boot-uninstall-rollback",
+    "oma-hard-12-plugin-security-baseline-scanner",
+    "oma-hard-15-multi-backend-local-ai-discovery",
+    "oma-hard-18-agent-sandbox-policy-compiler",
+    "oma-hard-21-notification-center-ipc",
+    "oma-hard-24-time-machine-dedup-backup",
+    "oma-hard-27-i18n-icu-plural-compiler",
+    "oma-hard-30-harbor-eval-scheduler-deadlock"
+  ],
+  "climb": [
+    "oma-hard-01-submap-crash-recovery",
+    "oma-hard-02-shell-json-feedback-loop",
+    "oma-hard-04-dgpu-rtd3-wake-guard",
+    "oma-hard-05-hyprmoncfg-preview-lease",
+    "oma-hard-07-quattro-plugin-enable-transaction",
+    "oma-hard-08-inotify-leak-and-restart-race",
+    "oma-hard-10-keypromoter-folio-and-paths",
+    "oma-hard-11-marketplace-attestation-engine",
+    "oma-hard-13-api-cache-key-fingerprint",
+    "oma-hard-14-offline-boot-session-recovery",
+    "oma-hard-16-adversarial-shell-hook-suite",
+    "oma-hard-17-content-hash-plugin-admission",
+    "oma-hard-19-forensic-compromise-reconstruction",
+    "oma-hard-20-atomic-btrfs-snapshot-orchestrator",
+    "oma-hard-22-omamail-smart-folder-ast",
+    "oma-hard-23-omapager-bsp-tiling-solver",
+    "oma-hard-25-local-ai-streaming-gateway",
+    "oma-hard-26-dictation-streaming-ast-cleaner",
+    "oma-hard-28-hyprcapture-geometry-pipeline",
+    "oma-hard-29-monorepo-plugin-split-migrator"
+  ],
   "locked_eval_10": [
     "oma-hard-03-hypr057-workspace-monitor-state",
     "oma-hard-06-theme-icons-contrast-pipeline",

@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-core-24-readline-application-arrows"
 description = "Restore prefix history after leaving a terminal UI"
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "https://github.com/omacom/omarchy/pull/22236"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

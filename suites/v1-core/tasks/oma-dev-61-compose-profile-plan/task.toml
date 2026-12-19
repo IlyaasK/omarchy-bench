@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-dev-61-compose-profile-plan"
 description = "Plan a local inference stack from Compose profiles."
@@ -13,6 +12,7 @@ difficulty = "hard"
 source_ref = "https://github.com/omacom/omarchy-local-ai/tree/master/images"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

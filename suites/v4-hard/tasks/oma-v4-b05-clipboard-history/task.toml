@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-v4-b05-clipboard-history"
 description = "Clipboard history freezes after editing"
@@ -13,6 +12,7 @@ difficulty = "hard"
 source_ref = "https://github.com/abenz1267/elephant"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 600.0
 collect = []
 

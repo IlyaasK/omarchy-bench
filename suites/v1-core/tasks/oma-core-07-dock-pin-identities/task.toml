@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-core-07-dock-pin-identities"
 description = "Consolidate dock pins after importing desktop launchers"
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "https://github.com/omacom/omarchy/blob/v4.6.0/config/omarchy/shell.json"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

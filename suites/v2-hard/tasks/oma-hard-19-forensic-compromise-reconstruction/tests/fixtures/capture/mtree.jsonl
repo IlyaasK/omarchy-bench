@@ -1,0 +1,2 @@
+{"package": "pkg-orchid", "file": "/opt/plugins/orchid/worker", "status": "changed"}
+{"package": "other", "file": "README", "status": "missing"}

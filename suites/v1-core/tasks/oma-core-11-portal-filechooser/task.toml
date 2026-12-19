@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-core-11-portal-filechooser"
 description = "Route file pickers through Folio with a GTK fallback"
@@ -13,6 +12,7 @@ difficulty = "easy"
 source_ref = "https://github.com/omacom/omarchy/blob/v4.6.0/config/xdg-desktop-portal/hyprland-portals.conf"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

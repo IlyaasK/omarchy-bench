@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-45-user-unit-write-boundary"
 description = "Stage a service drop-in that confines a user indexer to private state."
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "Omarchy 4.6 scenario: staged per-user systemd unit with a single state directory"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

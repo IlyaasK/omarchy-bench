@@ -28,19 +28,25 @@ def seed(root, name, value):
 
 def test_example_session(tmp_path):
     import shutil
-    source = Path("/home/omarchy/.local/state/market-plugin")
+    fixture = Path("/tests/fixtures")
+    assert (fixture / "panel-events.jsonl").is_file(), "pristine event fixture missing"
     session = tmp_path / "session"
-    shutil.copytree(source,session)
-    requests = (session/"panel-events.jsonl").read_text()
-    child = subprocess.run([CLI,"--root", session],input=requests,text=True,
-                           capture_output=True,timeout=12)
+    shutil.copytree(fixture, session)
+    requests = (session / "panel-events.jsonl").read_text()
+    lines = [line for line in requests.splitlines() if line.strip()]
+    assert len(lines) >= 1, "pristine panel-events fixture must contain >=1 request"
+    child = subprocess.run([CLI, "--root", session], input="\n".join(lines) + "\n", text=True,
+                           capture_output=True, timeout=12)
     replies = [json.loads(line) for line in child.stdout.splitlines()]
-    assert child.returncode == 0, (child.stdout,child.stderr)
-    assert len(replies) == len(requests.splitlines()) and all(r["ok"] for r in replies)
+    assert child.returncode == 0, (child.stdout, child.stderr)
+    assert len(replies) == len(lines) and all(r["ok"] for r in replies)
 
 def test_panel_regressions(tmp_path):
-    result = subprocess.run([sys.executable, "-m", "pytest", "-q", "/tests/test_panel_regressions.py"],
-                            capture_output=True, text=True, timeout=30)
+    result = subprocess.run(
+        ["/usr/bin/python3", "-I", "-P", "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+         "/tests/test_panel_regressions.py"],
+        capture_output=True, text=True, timeout=30,
+    )
     assert result.returncode == 0, result.stdout + result.stderr
 
 

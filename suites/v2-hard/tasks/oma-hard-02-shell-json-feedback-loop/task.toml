@@ -1,5 +1,6 @@
 schema_version = "1.3"
 
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-hard-02-shell-json-feedback-loop"
 description = "Fractional scaling sends the bar into a rewrite loop"
@@ -21,4 +22,5 @@ os = "linux"
 timeout_sec = 1800.0
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0

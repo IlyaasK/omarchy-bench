@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-51-cron-directory-inventory"
 description = "Audit scheduled executable files against an approved digest inventory."
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "Omarchy 4.6 scenario: read-only audit of a staged run-parts daily directory"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

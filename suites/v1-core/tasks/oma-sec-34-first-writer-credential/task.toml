@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-34-first-writer-credential"
 description = "Publish a private credential atomically and preserve the first complete writer."
@@ -13,6 +12,7 @@ difficulty = "hard"
 source_ref = "Omarchy 4.6 scenario: first-run credential handoff to simultaneous clients"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

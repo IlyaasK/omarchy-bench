@@ -1,5 +1,6 @@
 schema_version = "1.3"
 
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-hard-08-inotify-leak-and-restart-race"
 description = "Rapid theme reloads exhaust inotify descriptors before the shell is ready"
@@ -21,4 +22,5 @@ os = "linux"
 timeout_sec = 1800.0
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0

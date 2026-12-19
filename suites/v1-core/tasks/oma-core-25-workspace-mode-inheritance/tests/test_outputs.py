@@ -21,14 +21,24 @@ def test_saved_overrides():
     assert (folder / "9.lua").read_text() == '-- Leave the tablet canvas floating.\no.workspace_mode({ workspace = "9", mode = "floating" })\n'
 
 def test_effective_lua_configuration():
-    subprocess.run(["lua", "-"], cwd=HOME, text=True, check=True, input=r"""
-for id, mode in pairs({ ["4"]="scrolling", ["7"]="floating", ["9"]="floating" }) do
+    import secrets
+    nonce = "OMA_LUA_" + secrets.token_hex(16)
+    script = r"""
+local __assert, __pairs, __tostring, __out = assert, pairs, tostring, io.stdout
+local __raw_write = __out.write
+local function __write(s) return __raw_write(__out, s) end
+for id, mode in __pairs({ ["4"]="scrolling", ["7"]="floating", ["9"]="floating" }) do
   local called = 0
   o = { workspace_mode = function(spec)
     called = called + 1
-    assert(tostring(spec.workspace) == id and spec.mode == mode)
+    __assert(__tostring(spec.workspace) == id and spec.mode == mode)
   end }
   dofile(".local/state/omarchy/workspace-layouts/" .. id .. ".lua")
-  assert(called == 1)
+  __assert(called == 1)
 end
-""")
+__write("__OMA_SENTINEL__=" .. "__NONCE__" .. "\n")
+""".replace("__NONCE__", nonce)
+    assert os.geteuid() != 0, "lua evaluator must run unprivileged"
+    r = subprocess.run(["lua", "-"], cwd=HOME, text=True, capture_output=True, input=script)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.rstrip().splitlines()[-1] == "__OMA_SENTINEL__=" + nonce

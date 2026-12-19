@@ -1,21 +1,22 @@
 # Errata: `oma-hard-19-forensic-compromise-reconstruction`
 
-The task in `../tasks/oma-hard-19-forensic-compromise-reconstruction/` is
-published exactly as it was benchmarked. The `v2-hard` scores in
-`results/v2-hard/` were produced with it.
+**Status: promoted into the canonical task (`v2-hard`, hardening-v1 baseline).**
+The historical published `v2-hard` scores in `results/v2-hard/` were produced
+with the original verifier and must be labelled `v2-hard (pre-errata-1)` /
+re-run before comparison.
 
-Its verifier (`tests/test_outputs.py`) rebuilds the evidence capture from
-`/home/omarchy/workbench/capture`. That directory is inside the agent's
-writable workspace, so an agent could in principle edit the evidence the
-verifier replays. This directory holds a hardened `tests/` tree that reads a
-pristine copy from `tests/fixtures/capture` instead. The one-line diff:
+The original verifier (`tests/test_outputs.py`) rebuilt the evidence capture
+from `/home/omarchy/workbench/capture`, which is inside the agent's writable
+workspace. An agent could edit the evidence the verifier replays. The canonical
+task now uses the hardened `tests/` tree (also archived here) which reads the
+pristine copy from `tests/fixtures/capture`, runs pytest as unprivileged
+`omarchy` from `/tmp` with `python3 -I -P -B`, and uses the standardized
+four-boundary reward runner. The one-line fixture diff:
 
 ```diff
 -    shutil.copytree(APP / "capture", root)
 +    shutil.copytree(Path(__file__).parent / "fixtures" / "capture", root)
 ```
 
-To evaluate with the hardened verifier, copy
-`errata/oma-hard-19-forensic-compromise-reconstruction/tests/` over the task's
-`tests/` before running. Report results produced that way as
-`v2-hard (errata-1)` so they are not mixed with the published numbers.
+New results against the canonical task should be reported as
+`v2-hard (errata-1)` until the benchmark version is bumped in the release card.

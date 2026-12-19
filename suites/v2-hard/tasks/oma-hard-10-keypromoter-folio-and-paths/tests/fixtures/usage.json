@@ -1,0 +1,11 @@
+{
+  "counts": {
+    "files": 4
+  },
+  "seen": [
+    "startup:1",
+    "menu:2",
+    "menu:3",
+    "menu:4"
+  ]
+}

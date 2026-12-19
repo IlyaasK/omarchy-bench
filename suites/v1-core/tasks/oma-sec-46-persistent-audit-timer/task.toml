@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-46-persistent-audit-timer"
 description = "Restore calendar catch-up and repair the staged timer enablement link."
@@ -13,6 +12,7 @@ difficulty = "medium"
 source_ref = "Omarchy 4.6 scenario: offline restoration of scheduled user audits"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-dev-76-locale-fallback"
 description = "Resolve catalog fallbacks for offline translation prompts."
@@ -13,6 +12,7 @@ difficulty = "easy"
 source_ref = "https://github.com/vornashev/OmaTranslate"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 

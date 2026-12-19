@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-set -u
-mkdir -p /logs/verifier
-echo 0 > /logs/verifier/reward.txt
-if python3 /tests/integrity.py && runuser -u omarchy -- env HOME=/home/omarchy bash /tests/check.sh && python3 /tests/integrity.py; then
-  echo 1 > /logs/verifier/reward.txt
-fi
+set -euo pipefail
+mkdir -p /logs/verifier; echo 0 > /logs/verifier/reward.txt
+chown root:root /logs/verifier/reward.txt; chmod 0600 /logs/verifier/reward.txt
+cd /tmp
+E="HOME=/home/omarchy PATH=/opt/go/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin PYTHONSAFEPATH=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"
+/usr/bin/python3 -I -P -B /tests/integrity.py
+runuser -u omarchy -- env $E bash /tests/check.sh
+/usr/bin/python3 -I -P -B /tests/integrity.py
+echo 1 > /logs/verifier/reward.txt

@@ -1,0 +1,33 @@
+[
+  {
+    "id": "files",
+    "chord": [
+      "Super+E"
+    ],
+    "argv": [
+      "omarchy-launch-files",
+      "~/Work%20Notes"
+    ]
+  },
+  {
+    "id": "recent",
+    "chord": [
+      "Super+E",
+      "R"
+    ],
+    "argv": [
+      "folio",
+      "~/Recent"
+    ]
+  },
+  {
+    "id": "term",
+    "chord": [
+      "Super+Return"
+    ],
+    "argv": [
+      "gtk-launch",
+      "org.omarchy.Terminal"
+    ]
+  }
+]

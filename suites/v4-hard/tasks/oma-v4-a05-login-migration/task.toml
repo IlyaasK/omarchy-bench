@@ -1,5 +1,10 @@
 schema_version = "1.3"
 
+artifacts = ["/home/omarchy"]
+[metadata]
+difficulty = "hard"
+category = "desktop-component"
+
 [task]
 name = "omarchy46-bench/oma-v4-a05-login-migration"
 authors = [{ name = "omarchy46-bench" }]
@@ -15,5 +20,6 @@ user = "omarchy"
 timeout_sec = 3600
 
 [verifier]
+environment_mode = "separate"
 user = "root"
 timeout_sec = 180

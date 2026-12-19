@@ -1,6 +1,5 @@
 schema_version = "1.3"
-artifacts = []
-
+artifacts = ["/home/omarchy"]
 [task]
 name = "omarchy46/oma-sec-42-reviewed-source-export"
 description = "Export only reviewed Git blobs and exclude local agent configuration."
@@ -13,6 +12,7 @@ difficulty = "hard"
 source_ref = "Omarchy 4.6 scenario: clean source handoff from an untrusted agent checkout"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 180.0
 collect = []
 
