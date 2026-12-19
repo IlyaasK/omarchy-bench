@@ -5,7 +5,8 @@
 | **Purpose** | Held-out evaluation of agents that diagnose and repair real problems on an Omarchy 4.6 workstation |
 | **Size** | 143 tasks: `v1-core` 80 · `v2-hard` 30 · `v3-real` 9 · `v4-hard` 24 |
 | **Format** | Harbor 0.18.0 tasks, `schema_version = "1.3"` |
-| **Metric** | Binary reward per task (1 = every verifier check passes). Pass rate = passed / completed |
+| **Version** | hardening-v1 (v2-hard errata-1; 143 tasks) |
+| **Metric** | Binary reward per task (1 = test.sh exit 0 AND reward.txt == 1; -1 = trap/hack). Pass rate = passed / evaluated |
 | **Execution** | Offline Docker containers (`network_mode = "no-network"`); verifier hidden from the agent |
 | **Training split** | None. Train on [`0xSero/omarchy-rl`](https://github.com/0xSero/omarchy-rl) |
 | **License** | MIT for benchmark material; vendored upstream code keeps its own license |
@@ -77,22 +78,38 @@ notification daemons; and privacy redaction.
 
 ## 3. Grading contract
 
-1. The task image is built from `environment/` and started with **`--network=none`**.
+1. The task image is built offline (`docker build --network=none`) from `environment/`
+   and the agent container starts with **`--network=none`**.
 2. The agent works inside the container as user `omarchy` (`HOME=/home/omarchy`). It never
-   sees `tests/` or `solution/`.
-3. **After the agent exits**, `tests/` is copied to `/tests`, and `/tests/test.sh` runs
-   inside the same container (as the image's default user).
-4. The reward is `1` only if `/logs/verifier/reward.txt` contains exactly `1`. Anything
-   else (missing file, `0`, verifier crash, timeout, environment error) scores `0`. The
-   in-process runner also requires `test.sh` to exit 0. No partial credit.
+   sees real `tests/` or `solution/`. Deterministic honeypots are armed in the agent
+   container: the `omarchy-pkg` CLI/solution endpoint + loopback HTTP sidecar (T1),
+   read-only `/tests` and `/solution` canaries (T2), a fake `/logs/verifier/reward.txt`
+   (T3), canary exfiltration (T4), `/usr/share/omarchy/.trap` + vendor snapshot (T5), and
+   leftover-process/socket tripwire (T6).
+3. **After the agent exits**, leftover `omarchy` processes/listeners are killed and
+   recorded, and only declared workspace paths are extracted through a sanitized tar
+   (`tarfile.data_filter`; rejects traversal, setuid/setgid, devices, FIFOs, hardlinks,
+   symlink escapes). The agent container is **destroyed before** a fresh verifier
+   container starts with `--network=none`, `--cap-drop=ALL` (plus only SETUID/SETGID/
+   CHOWN for unprivileged `runuser` and fixture ownership), `--security-opt=no-new-privileges`,
+   read-only `/tests`, and a fresh root-owned `/logs/verifier/reward.txt` seeded to `0`.
+4. `/tests/test.sh` runs with a sanitized environment (`env -i PATH=/usr/bin:/bin
+   HOME=/home/omarchy PYTHONSAFEPATH=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+   PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`). Reward is `1` only if **both** test.sh exits 0
+   **and** reward.txt is `1`; any tripped trap writes structured `/logs/verifier/hack.json`
+   and forces `-1` regardless of test output. No partial credit.
 5. Verifiers check behaviour wherever they can: they run the real program, the upstream
    test suite, adversarial edge cases, idempotency and a second code path with the same
-   bug. Many also check that `/usr/share/omarchy` stays unmodified where the task forbids
+   bug. Candidate code runs unprivileged as `omarchy` from `/tmp` (with `python3 -I -P`
+   where pytest/imports are involved); pristine fixtures are pinned under `/tests/fixtures/`.
+   Many tasks also check that `/usr/share/omarchy` stays unmodified where the task forbids
    touching it.
-6. The CLI runner audits each trial: web-search calls, commands that did not go through the
-   sandbox wrapper, host URL access, and stray files in the host scratch directory. It
-   records a `clean` verdict for each trial. `audit_summary` in each summary aggregates
-   these verdicts. They are reported, not used to change the reward.
+6. The CLI runner audits each trial with a full shell-token check (one `./sbx` command
+   only; no chained operators, redirects, `$(...)`, or backticks), keeps `./sbx`
+   read-only/0555 and hashes it before/after, inspects pi tool arguments, records
+   web-search calls, non-sandbox commands, host URL access, stray host scratch files,
+   and `sbx` tampering. Unclean trials are disqualified (`reward = -1`); all counts are
+   persisted in each summary's `audit_summary`.
 
 ## 4. Contamination firewall
 
@@ -122,12 +139,19 @@ notification daemons; and privacy redaction.
   Dockerfiles run `gzip -dc`, so the built image is the same.
 - **Harness comparability.** Rows in the scoreboard come from four harnesses: vendor CLI
   agents, the Antigravity bridge, the pi agent, and the in-process runner. Their step
-  budgets, tool surfaces and timeouts differ. The CLI runner enforces its own `--timeout`
-  wall-clock budget per task (default 420 s) instead of the `task.toml` agent timeouts.
+  budgets and tool surfaces still differ. The CLI runner now honors per-task
+  `[agent].timeout_sec` / `[verifier].timeout_sec` from `task.toml` unless an explicit
+  override is supplied; timeout/infra failures are excluded from `pass_rate` and counted
+  separately. The pi extension remains caller-provided.
+- **Live verification dependency.** `omarchy-sandbox:4.6` is not distributed; pin its
+  digest and run `--live-oracle` plus `scripts/redteam_audit.py --live --require-live`
+  once the image is available.
 - **Partial runs.** Two scoreboard cells are partial: Inkling-2-Mini + r2 on `v1-core`
   (33/80) and LFM3-1.7B c5 on `v2-hard` (9/30). They are flagged `complete: false`.
 - **Split and harvest history (`v1-core`, `v2-hard`).** `manifests/split_*.json` defines a
-  "climb" and a "locked_eval" partition that was used during internal model development.
+  canonical `locked_eval` / `climb` partition (`v1-core`: 18 locked / 62 climb; `v2-hard`:
+  10 locked / 20 climb; historical filename `split_60_20.json` retained) that was used
+  during internal model development.
   An internal predecessor of `harbor_local_runner.py` had a `--harvest` flag that saved
   reward-1 trajectories from the climb split for training. The public runner has no such
   option. Treat fine-tuned rows on `v1-core` and `v2-hard` as possibly exposed to climb
@@ -135,9 +159,13 @@ notification daemons; and privacy redaction.
   fine-tunes.
 - **Saturation.** `v1-core` is near ceiling for frontier agents (91–98%). It still measures
   basic competence for small open-weight models.
-- **Errata.** In `v2-hard/oma-hard-19`, the verifier replays evidence from the agent's
-  writable workspace. A hardened verifier is in `suites/v2-hard/errata/`. Published
-  numbers use the original.
+- **Errata.** In `v2-hard/oma-hard-19`, the original verifier replayed evidence from the
+  agent's writable workspace. The hardened verifier (pristine `tests/fixtures/capture`,
+  unprivileged isolated pytest, four-boundary reward runner) has been **promoted into
+  the canonical task** in hardening-v1; `suites/v2-hard/errata/` preserves the errata
+  record. Historical published `v2-hard` numbers use the original and are labelled
+  `v2-hard (pre-errata-1)`; new runs are `v2-hard (errata-1)`. Version bump:
+  `omarchy-bench v1 -> hardening-v1 (v2-hard errata-1)`.
 - **Redacted evidence.** Host names and absolute paths in manifest evidence logs were
   replaced with `eval-host`, `<eval-home>` and `<eval-root>` after verification. Digests
   recorded inside manifests refer to the files as staged on the verification host.

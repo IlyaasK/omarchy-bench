@@ -205,7 +205,7 @@ def main() -> int:
     rv = report["reviewed_non_failing"]
     print(f"  info  fixture private IPs={rv['private_ips_fixture']['count']} upstream emails={rv['emails_upstream_public']['count']} "
           f"placeholder credentials={len(rv['secret_placeholders'])}")
-    print(f"[hygiene] {'PASSED' if report['passed'] else 'FAILED'} -> {rel(args.out) if args.out.resolve().is_relative_to(ROOT) else args.out}")
+    print(f"[hygiene] {'PASSED' if report['passed'] else 'FAILED'} -> {rel(args.out.resolve()) if args.out.resolve().is_relative_to(ROOT) else args.out}")
     return 0 if report["passed"] else 1
 
 

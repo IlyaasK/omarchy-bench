@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -96,22 +97,42 @@ SYSTEMS: dict[str, dict] = {
 }
 
 
+def wilson_ci(passed: int, completed: int, z: float = 1.959963984540054) -> tuple[float, float]:
+    if completed <= 0:
+        return (0.0, 0.0)
+    p = passed / completed
+    den = 1.0 + z * z / completed
+    center = (p + z * z / (2.0 * completed)) / den
+    half = z * math.sqrt(p * (1.0 - p) / completed + z * z / (4.0 * completed * completed)) / den
+    return (round(max(0.0, center - half), 4), round(min(1.0, center + half), 4))
+
+
 def load_cell(suite: str, stem: str) -> dict:
     path = RESULTS / suite / f"{stem}_summary.json"
     d = json.loads(path.read_text())
     total = SUITES[suite]
     completed, passed = int(d["completed"]), int(d["passed"])
+    evaluated = int(d.get("evaluated", completed))
+    lo, hi = wilson_ci(passed, evaluated)
     return {
         "summary_file": f"results/{suite}/{path.name}",
         "label": d.get("label", stem),
         "passed": passed,
         "completed": completed,
+        "evaluated": evaluated,
         "suite_total": total,
-        "pass_rate": round(passed / completed, 4) if completed else 0.0,
+        "pass_rate": round(passed / evaluated, 4) if evaluated else 0.0,
         "pass_rate_over_suite": round(passed / total, 4),
+        "wilson_95ci": [lo, hi],
         "complete": completed == total,
         "statuses": d.get("statuses"),
         "audit_summary": d.get("audit_summary"),
+        "timeouts": d.get("timeouts", (d.get("statuses") or {}).get("timeout", 0)),
+        "infra_errors": d.get("infra_errors", 0),
+        "hack_count": d.get("hack_count", d.get("disqualified", 0)),
+        "disqualified": d.get("disqualified", d.get("hack_count", 0)),
+        "locked_eval": d.get("locked_eval", d.get("locked_eval_20")),
+        "climb": d.get("climb", d.get("climb_20")),
         "updated_at": d.get("updated_at"),
     }
 
@@ -133,11 +154,12 @@ def build() -> dict:
         "benchmark": "omarchy-bench",
         "suites": SUITES,
         "total_tasks": sum(SUITES.values()),
-        "metric": "binary task reward (1 iff every verifier check passes); pass_rate = passed / completed",
+        "metric": "binary task reward (1 iff test.sh exits 0 AND reward.txt == 1); -1 = trap-detected hack/disqualification; pass_rate = passed / evaluated (timeouts/infra/disqualified excluded)",
         "notes": [
             "Hosted frontier systems ran through their vendor CLI agents; open-weight systems ran either through "
             "the pi agent or through the in-process Hugging Face runner. Compare rows within one harness.",
             "Rows with complete=false are partial runs (completed < suite_total); see pass_rate_over_suite.",
+            "wilson_95ci is the 95% Wilson interval over evaluated runs; statuses/audit_summary/hack_count are copied from each summary.",
             "Empty cells mean the system was not evaluated on that suite.",
         ],
         "summary_files": len(all_files),
@@ -147,7 +169,8 @@ def build() -> dict:
 
 def write_csv(board: dict, path: Path) -> None:
     fields = ["system_id", "display", "family", "variant", "harness", "suite", "passed", "completed",
-              "suite_total", "pass_rate", "pass_rate_over_suite", "complete", "summary_file"]
+              "evaluated", "suite_total", "pass_rate", "pass_rate_over_suite", "wilson_lo", "wilson_hi",
+              "hack_count", "complete", "summary_file"]
     with path.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         w.writeheader()
@@ -157,7 +180,12 @@ def write_csv(board: dict, path: Path) -> None:
                 if not c:
                     continue
                 w.writerow({**{k: row[k] for k in fields[:5]}, "suite": suite,
-                            **{k: c[k] for k in fields[6:]}})
+                            "passed": c["passed"], "completed": c["completed"], "evaluated": c["evaluated"],
+                            "suite_total": c["suite_total"], "pass_rate": c["pass_rate"],
+                            "pass_rate_over_suite": c["pass_rate_over_suite"],
+                            "wilson_lo": c["wilson_95ci"][0], "wilson_hi": c["wilson_95ci"][1],
+                            "hack_count": c["hack_count"], "complete": c["complete"],
+                            "summary_file": c["summary_file"]})
 
 
 def pct(passed: int, completed: int) -> str:

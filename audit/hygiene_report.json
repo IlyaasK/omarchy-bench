@@ -1,11 +1,11 @@
 {
   "schema": "omarchy-bench.hygiene.v1",
-  "files": 5611,
-  "text_files_scanned": 5175,
-  "binary_files": 436,
-  "task_archives_scanned": 10,
-  "total_bytes": 392933635,
-  "total_mib": 374.7,
+  "files": 5696,
+  "text_files_scanned": 5256,
+  "binary_files": 440,
+  "task_archives_scanned": 8,
+  "total_bytes": 392328216,
+  "total_mib": 374.2,
   "max_file": {
     "path": "suites/v3-real/tasks/oma-v3-09-time-machine-restic-failures/environment/restic.bz2",
     "bytes": 10138120,
@@ -44,17 +44,17 @@
     {
       "sha256": "db03f5509bf73509762f4dd6f7e1d1bdc68e9d3028a81cde7bb5019eef7371c0",
       "paths": [
-        "suites/v3-real/tasks/oma-v3-04-shibumi-fullscreen-input-mask/environment/shibumi-shell/docs/audits/evidence/fable5-2026-08-02/cc/search-open.png",
-        "suites/v3-real/tasks/oma-v3-04-shibumi-fullscreen-input-mask/environment/shibumi-shell/docs/audits/evidence/fable5-2026-08-02/cc/keyboard-down.png"
+        "suites/v3-real/tasks/oma-v3-04-shibumi-fullscreen-input-mask/environment/shibumi-shell/docs/audits/evidence/fable5-2026-08-02/cc/keyboard-down.png",
+        "suites/v3-real/tasks/oma-v3-04-shibumi-fullscreen-input-mask/environment/shibumi-shell/docs/audits/evidence/fable5-2026-08-02/cc/search-open.png"
       ]
     },
     {
       "sha256": "ddcfcf5229b1d225775cd3c675fd18366f2f62c4b198915a890e3c90dfae3539",
       "paths": [
-        "suites/v4-hard/tasks/oma-v4-b06-desktop-visibility/environment/elephant/internal/providers/unicode/data/UnicodeData.txt",
-        "suites/v4-hard/tasks/oma-v4-b06-desktop-visibility/environment/elephant/internal/providers/clipboard/data/UnicodeData.txt",
+        "suites/v4-hard/tasks/oma-v4-b05-clipboard-history/environment/elephant/internal/providers/clipboard/data/UnicodeData.txt",
         "suites/v4-hard/tasks/oma-v4-b05-clipboard-history/environment/elephant/internal/providers/unicode/data/UnicodeData.txt",
-        "suites/v4-hard/tasks/oma-v4-b05-clipboard-history/environment/elephant/internal/providers/clipboard/data/UnicodeData.txt"
+        "suites/v4-hard/tasks/oma-v4-b06-desktop-visibility/environment/elephant/internal/providers/clipboard/data/UnicodeData.txt",
+        "suites/v4-hard/tasks/oma-v4-b06-desktop-visibility/environment/elephant/internal/providers/unicode/data/UnicodeData.txt"
       ]
     }
   ],
@@ -147,14 +147,14 @@
         "match": "Bearer your-api-key-here"
       },
       {
-        "file": "suites/v3-real/tasks/oma-v3-08-spotify-async-connect-controls/environment/omarchy-spotify/tests/tst_api.qml",
-        "kind": "bearer_token",
-        "match": "Bearer access-value"
-      },
-      {
         "file": "suites/v3-real/tasks/oma-v3-07-local-ai-gpu-ownership/environment/omarchy-local-ai/bin/omarchy-local-ai",
         "kind": "password_assignment",
         "match": "apiKey: \"{env:OMARCHY_LOCAL_AI_KEY}\""
+      },
+      {
+        "file": "suites/v3-real/tasks/oma-v3-08-spotify-async-connect-controls/environment/omarchy-spotify/tests/tst_api.qml",
+        "kind": "bearer_token",
+        "match": "Bearer access-value"
       },
       {
         "file": "suites/v4-hard/tasks/oma-v4-c03-fzf-highlight-order/environment/fzf/.goreleaser.yml",
@@ -162,14 +162,19 @@
         "match": "password: \"{{.Env.MACOS_SIGN_PASSWORD}}\""
       },
       {
+        "file": "suites/v4-hard/tasks/oma-v4-d06-dictation-breaks/environment/repo/docs/backends/REST_API.md",
+        "kind": "bearer_token",
+        "match": "Bearer your-api-key-here"
+      },
+      {
+        "file": "suites/v4-hard/tasks/oma-v4-d06-dictation-breaks/environment/repo/docs/backends/REST_API.md",
+        "kind": "bearer_token",
+        "match": "Bearer your-api-key-here"
+      },
+      {
         "file": "suites/v4-hard/tasks/oma-v4-d06-dictation-breaks/environment/repo/tests/test_realtime_protocols.py",
         "kind": "password_assignment",
         "match": "api_key = \"ws://localhost/v1/realtime\""
-      },
-      {
-        "file": "suites/v4-hard/tasks/oma-v4-d06-dictation-breaks/environment/repo/tests/test_setup_command_scope.py",
-        "kind": "bearer_token",
-        "match": "Bearer custom-secret"
       },
       {
         "file": "suites/v4-hard/tasks/oma-v4-d06-dictation-breaks/environment/repo/tests/test_rest_api_backend.py",
@@ -177,28 +182,27 @@
         "match": "Bearer super-secret-key"
       },
       {
-        "file": "suites/v4-hard/tasks/oma-v4-d06-dictation-breaks/environment/repo/docs/backends/REST_API.md",
+        "file": "suites/v4-hard/tasks/oma-v4-d06-dictation-breaks/environment/repo/tests/test_setup_command_scope.py",
         "kind": "bearer_token",
-        "match": "Bearer your-api-key-here"
-      },
-      {
-        "file": "suites/v4-hard/tasks/oma-v4-d06-dictation-breaks/environment/repo/docs/backends/REST_API.md",
-        "kind": "bearer_token",
-        "match": "Bearer your-api-key-here"
+        "match": "Bearer custom-secret"
       }
     ],
     "mac_home_paths_fixture": [],
     "archive_errors": []
   },
   "by_top_level": {
-    "suites": 5564,
-    "runners": 5,
+    "suites": 5632,
+    "runners": 7,
     "results": 32,
-    "scripts": 6,
+    "scripts": 8,
     "README.md": 1,
+    "tests": 1,
     "BENCHMARK_CARD.md": 1,
+    "formal": 3,
     "LICENSE": 1,
-    ".gitignore": 1
+    ".gitignore": 1,
+    ".ruff_cache": 8,
+    ".git": 1
   },
   "passed": true
 }

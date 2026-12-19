@@ -39,9 +39,12 @@ and a reference solution.
 
 ## Scoreboard
 
-The metric is binary task reward: 1 only if every verifier check passes. All numbers come
-from [`results/<suite>/*_summary.json`](results) and are aggregated by
-[`scripts/build_scoreboard.py`](scripts/build_scoreboard.py) into
+The metric is binary task reward: `1` only if `/tests/test.sh` exits `0` **and**
+`/logs/verifier/reward.txt` contains `1`; a deterministic trap returns `-1`; timeouts
+and infrastructure errors are excluded from `pass_rate = passed / evaluated` and shown
+separately. All numbers come from [`results/<suite>/*_summary.json`](results) and are
+aggregated (with 95% Wilson CIs, statuses, audit summaries, `locked_eval` splits and
+`hack_count`) by [`scripts/build_scoreboard.py`](scripts/build_scoreboard.py) into
 [`results/scoreboard.json`](results/scoreboard.json) and
 [`results/scoreboard.csv`](results/scoreboard.csv).
 
@@ -115,9 +118,15 @@ them again.
 ### 3. Validate
 
 ```bash
-python3 runners/validate_harbor_bench.py                              # static: 143/143 valid
+python3 runners/validate_harbor_bench.py --allow-local-tag            # static: 143/143 valid locally
 python3 runners/validate_harbor_bench.py --suite v4-hard --require-assets
-python3 runners/validate_harbor_bench.py --suite v1-core --live-oracle   # Docker: untouched→0, oracle→1
+python3 runners/validate_harbor_bench.py --suite v1-core --live-oracle   # Docker: baseline→0, oracle→1
+python3 scripts/env_audit.py                                          # reproducibility + identifiers
+python3 scripts/redteam_audit.py                                      # static red-team checks
+uv run --with z3-solver python3 formal/z3check/check.py               # SMT proofs + witnesses
+lean -DwarningAsError=true formal/lean/Proof.lean                     # Lean 4 proofs
+uvx semgrep --no-git-ignore --config formal/semgrep/omarchy-benchjack.yaml --severity ERROR --error runners/ suites/
+# add --x-ignore-semgrepignore-files to scan the tests/ directories too (Semgrep skips them by default)
 ```
 
 ### 4. Run an agent
@@ -152,9 +161,11 @@ its `SYSTEMS` table).
 ```
 suites/<suite>/tasks/<task-id>/     task.toml · instruction.md · environment/Dockerfile (+ fixtures) · solution/solve.sh · tests/test.sh
 suites/<suite>/manifests/           provenance: upstream repos and commits, splits, oracle/mutation evidence
-suites/v2-hard/errata/              hardened verifier for one v2 task (published scores use the original)
-runners/                            harbor_cli_bench.py · harbor_local_runner.py · antigravity_task_bridge.py · validate_harbor_bench.py
-scripts/                            prepare_toolchains.sh · hydrate_checkouts.sh · build_scoreboard.py · verify_disjoint_from_rl.py · scan_repo_hygiene.py · git_stage_all.sh
+suites/v2-hard/errata/              errata record for the promoted v2-19 verifier
+runners/                            harbor_cli_bench.py · harbor_local_runner.py · antigravity_task_bridge.py · validate_harbor_bench.py · isolated_verifier.py · traps.py
+scripts/                            prepare_toolchains.sh · hydrate_checkouts.sh · build_scoreboard.py · verify_disjoint_from_rl.py · scan_repo_hygiene.py · git_stage_all.sh · redteam_audit.py · env_audit.py
+formal/                             z3check/check.py · lean/Proof.lean · semgrep/omarchy-benchjack.yaml
+tests/                              hardening unit + exploit tests
 results/<suite>/*_summary.json      compact per-run summaries; results/scoreboard.{json,csv}
 audit/                              disjointness, hygiene and structure reports
 ```

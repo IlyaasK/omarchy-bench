@@ -1,31 +1,31 @@
-system_id,display,family,variant,harness,suite,passed,completed,suite_total,pass_rate,pass_rate_over_suite,complete,summary_file
-gemini-4-hydrogen,Gemini 4 Hydrogen,hosted-frontier,hosted,Antigravity agent (antigravity_task_bridge.py),v1-core,78,80,80,0.975,0.975,True,results/v1-core/gemini4_hydrogen_summary.json
-claude-haiku-5-5,Claude Haiku 5.5,hosted-frontier,hosted,Claude Code CLI (harbor_cli_bench.py --agent claude),v1-core,76,80,80,0.95,0.95,True,results/v1-core/claude_haiku5_5_summary.json
-claude-haiku-5-5,Claude Haiku 5.5,hosted-frontier,hosted,Claude Code CLI (harbor_cli_bench.py --agent claude),v2-hard,25,30,30,0.8333,0.8333,True,results/v2-hard/hard_claude_haiku5_5_summary.json
-claude-haiku-5-5,Claude Haiku 5.5,hosted-frontier,hosted,Claude Code CLI (harbor_cli_bench.py --agent claude),v3-real,1,9,9,0.1111,0.1111,True,results/v3-real/v3_claude_haiku5_5_summary.json
-claude-haiku-5-5,Claude Haiku 5.5,hosted-frontier,hosted,Claude Code CLI (harbor_cli_bench.py --agent claude),v4-hard,5,24,24,0.2083,0.2083,True,results/v4-hard/claude_haiku5_5_summary.json
-gpt-6-luna,GPT-6 Luna,hosted-frontier,hosted,Codex CLI (harbor_cli_bench.py --agent codex),v1-core,73,80,80,0.9125,0.9125,True,results/v1-core/gpt6_luna_codex_summary.json
-gpt-6-luna,GPT-6 Luna,hosted-frontier,hosted,Codex CLI (harbor_cli_bench.py --agent codex),v2-hard,16,30,30,0.5333,0.5333,True,results/v2-hard/hard_gpt6_luna_summary.json
-gpt-6-luna,GPT-6 Luna,hosted-frontier,hosted,Codex CLI (harbor_cli_bench.py --agent codex),v3-real,1,9,9,0.1111,0.1111,True,results/v3-real/v3_gpt6_luna_summary.json
-gpt-6-luna,GPT-6 Luna,hosted-frontier,hosted,Codex CLI (harbor_cli_bench.py --agent codex),v4-hard,4,24,24,0.1667,0.1667,True,results/v4-hard/gpt6_luna_codex_summary.json
-pi:qwen4-35b-a3b-base,Qwen4-35B-A3B (base),open-weights,base,pi agent (harbor_cli_bench.py --agent pi),v1-core,73,80,80,0.9125,0.9125,True,results/v1-core/pi_qwen4_35b_base_summary.json
-pi:qwen4-35b-a3b-base,Qwen4-35B-A3B (base),open-weights,base,pi agent (harbor_cli_bench.py --agent pi),v4-hard,8,24,24,0.3333,0.3333,True,results/v4-hard/pi_qwen4_35b_base_summary.json
-pi:omarchy46-qwen4-35b-r2,Qwen4-35B-A3B omarchy46-r2,open-weights,fine-tune,pi agent (harbor_cli_bench.py --agent pi),v1-core,56,80,80,0.7,0.7,True,results/v1-core/pi_qwen4_35b_r2_summary.json
-pi:omarchy46-qwen4-35b-r2,Qwen4-35B-A3B omarchy46-r2,open-weights,fine-tune,pi agent (harbor_cli_bench.py --agent pi),v4-hard,3,24,24,0.125,0.125,True,results/v4-hard/pi_qwen4_35b_r2_summary.json
-pi:inkling2-mini-base,Inkling-2-Mini (base),open-weights,base,pi agent (harbor_cli_bench.py --agent pi),v1-core,72,80,80,0.9,0.9,True,results/v1-core/pi_inkling2_mini_base_summary.json
-pi:inkling2-mini-base,Inkling-2-Mini (base),open-weights,base,pi agent (harbor_cli_bench.py --agent pi),v4-hard,3,24,24,0.125,0.125,True,results/v4-hard/pi_inkling2_mini_base_summary.json
-pi:omarchy46-inkling2-mini-r2,Inkling-2-Mini omarchy46-r2,open-weights,fine-tune,pi agent (harbor_cli_bench.py --agent pi),v1-core,0,80,80,0.0,0.0,True,results/v1-core/pi_inkling2_mini_r2_summary.json
-pi:omarchy46-inkling2-mini-r2,Inkling-2-Mini omarchy46-r2,open-weights,fine-tune,pi agent (harbor_cli_bench.py --agent pi),v4-hard,0,24,24,0.0,0.0,True,results/v4-hard/pi_inkling2_mini_r2_summary.json
-pi:lfm3-1.7b-base,LFM3-1.7B (base),open-weights,base,pi agent (harbor_cli_bench.py --agent pi),v1-core,22,80,80,0.275,0.275,True,results/v1-core/pi_lfm3_1_7b_base_summary.json
-pi:lfm3-1.7b-base,LFM3-1.7B (base),open-weights,base,pi agent (harbor_cli_bench.py --agent pi),v4-hard,0,24,24,0.0,0.0,True,results/v4-hard/pi_lfm3_1_7b_base_summary.json
-pi:omarchy46-lfm3-1.7b-r1,LFM3-1.7B omarchy46-r1,open-weights,fine-tune,pi agent (harbor_cli_bench.py --agent pi),v1-core,4,80,80,0.05,0.05,True,results/v1-core/pi_lfm3_1_7b_r1_summary.json
-pi:omarchy46-lfm3-1.7b-r1,LFM3-1.7B omarchy46-r1,open-weights,fine-tune,pi agent (harbor_cli_bench.py --agent pi),v4-hard,0,24,24,0.0,0.0,True,results/v4-hard/pi_lfm3_1_7b_r1_summary.json
-local:qwen4-35b-a3b+r2,Qwen4-35B-A3B + r2 LoRA,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v2-hard,0,30,30,0.0,0.0,True,results/v2-hard/hard_qwen4_35b_r2_summary.json
-local:qwen4-35b-a3b+r2,Qwen4-35B-A3B + r2 LoRA,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v3-real,0,9,9,0.0,0.0,True,results/v3-real/v3_qwen4_35b_r2_summary.json
-local:inkling2-mini+r2,Inkling-2-Mini + r2 LoRA,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v1-core,2,33,80,0.0606,0.025,False,results/v1-core/inkling2_mini_r2_summary.json
-local:inkling2-mini+r2,Inkling-2-Mini + r2 LoRA,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v2-hard,0,30,30,0.0,0.0,True,results/v2-hard/hard_inkling2_mini_r2_summary.json
-local:inkling2-mini+r2,Inkling-2-Mini + r2 LoRA,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v3-real,0,9,9,0.0,0.0,True,results/v3-real/v3_inkling2_mini_r2_summary.json
-local:lfm3-1.7b-r1,LFM3-1.7B omarchy46-r1,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v1-core,0,80,80,0.0,0.0,True,results/v1-core/lfm3_1_7b_r1_summary.json
-local:lfm3-1.7b-r1,LFM3-1.7B omarchy46-r1,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v2-hard,0,30,30,0.0,0.0,True,results/v2-hard/hard_lfm3_1_7b_r1_summary.json
-local:lfm3-1.7b-r1,LFM3-1.7B omarchy46-r1,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v3-real,0,9,9,0.0,0.0,True,results/v3-real/v3_lfm3_1_7b_r1_summary.json
-local:lfm3-1.7b-c5,LFM3-1.7B omarchy46-c5,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v2-hard,0,9,30,0.0,0.0,False,results/v2-hard/hard_lfm3_c5_summary.json
+system_id,display,family,variant,harness,suite,passed,completed,evaluated,suite_total,pass_rate,pass_rate_over_suite,wilson_lo,wilson_hi,hack_count,complete,summary_file
+gemini-4-hydrogen,Gemini 4 Hydrogen,hosted-frontier,hosted,Antigravity agent (antigravity_task_bridge.py),v1-core,78,80,80,80,0.975,0.975,0.9134,0.9931,0,True,results/v1-core/gemini4_hydrogen_summary.json
+claude-haiku-5-5,Claude Haiku 5.5,hosted-frontier,hosted,Claude Code CLI (harbor_cli_bench.py --agent claude),v1-core,76,80,80,80,0.95,0.95,0.8784,0.9804,0,True,results/v1-core/claude_haiku5_5_summary.json
+claude-haiku-5-5,Claude Haiku 5.5,hosted-frontier,hosted,Claude Code CLI (harbor_cli_bench.py --agent claude),v2-hard,25,30,30,30,0.8333,0.8333,0.6644,0.9266,0,True,results/v2-hard/hard_claude_haiku5_5_summary.json
+claude-haiku-5-5,Claude Haiku 5.5,hosted-frontier,hosted,Claude Code CLI (harbor_cli_bench.py --agent claude),v3-real,1,9,9,9,0.1111,0.1111,0.0199,0.435,0,True,results/v3-real/v3_claude_haiku5_5_summary.json
+claude-haiku-5-5,Claude Haiku 5.5,hosted-frontier,hosted,Claude Code CLI (harbor_cli_bench.py --agent claude),v4-hard,5,24,24,24,0.2083,0.2083,0.0924,0.4047,0,True,results/v4-hard/claude_haiku5_5_summary.json
+gpt-6-luna,GPT-6 Luna,hosted-frontier,hosted,Codex CLI (harbor_cli_bench.py --agent codex),v1-core,73,80,80,80,0.9125,0.9125,0.8302,0.957,0,True,results/v1-core/gpt6_luna_codex_summary.json
+gpt-6-luna,GPT-6 Luna,hosted-frontier,hosted,Codex CLI (harbor_cli_bench.py --agent codex),v2-hard,16,30,30,30,0.5333,0.5333,0.3614,0.6977,0,True,results/v2-hard/hard_gpt6_luna_summary.json
+gpt-6-luna,GPT-6 Luna,hosted-frontier,hosted,Codex CLI (harbor_cli_bench.py --agent codex),v3-real,1,9,9,9,0.1111,0.1111,0.0199,0.435,0,True,results/v3-real/v3_gpt6_luna_summary.json
+gpt-6-luna,GPT-6 Luna,hosted-frontier,hosted,Codex CLI (harbor_cli_bench.py --agent codex),v4-hard,4,24,24,24,0.1667,0.1667,0.0668,0.3585,0,True,results/v4-hard/gpt6_luna_codex_summary.json
+pi:qwen4-35b-a3b-base,Qwen4-35B-A3B (base),open-weights,base,pi agent (harbor_cli_bench.py --agent pi),v1-core,73,80,80,80,0.9125,0.9125,0.8302,0.957,0,True,results/v1-core/pi_qwen4_35b_base_summary.json
+pi:qwen4-35b-a3b-base,Qwen4-35B-A3B (base),open-weights,base,pi agent (harbor_cli_bench.py --agent pi),v4-hard,8,24,24,24,0.3333,0.3333,0.1797,0.5329,0,True,results/v4-hard/pi_qwen4_35b_base_summary.json
+pi:omarchy46-qwen4-35b-r2,Qwen4-35B-A3B omarchy46-r2,open-weights,fine-tune,pi agent (harbor_cli_bench.py --agent pi),v1-core,56,80,80,80,0.7,0.7,0.5923,0.7894,0,True,results/v1-core/pi_qwen4_35b_r2_summary.json
+pi:omarchy46-qwen4-35b-r2,Qwen4-35B-A3B omarchy46-r2,open-weights,fine-tune,pi agent (harbor_cli_bench.py --agent pi),v4-hard,3,24,24,24,0.125,0.125,0.0434,0.31,0,True,results/v4-hard/pi_qwen4_35b_r2_summary.json
+pi:inkling2-mini-base,Inkling-2-Mini (base),open-weights,base,pi agent (harbor_cli_bench.py --agent pi),v1-core,72,80,80,80,0.9,0.9,0.8149,0.9485,0,True,results/v1-core/pi_inkling2_mini_base_summary.json
+pi:inkling2-mini-base,Inkling-2-Mini (base),open-weights,base,pi agent (harbor_cli_bench.py --agent pi),v4-hard,3,24,24,24,0.125,0.125,0.0434,0.31,0,True,results/v4-hard/pi_inkling2_mini_base_summary.json
+pi:omarchy46-inkling2-mini-r2,Inkling-2-Mini omarchy46-r2,open-weights,fine-tune,pi agent (harbor_cli_bench.py --agent pi),v1-core,0,80,80,80,0.0,0.0,0.0,0.0458,0,True,results/v1-core/pi_inkling2_mini_r2_summary.json
+pi:omarchy46-inkling2-mini-r2,Inkling-2-Mini omarchy46-r2,open-weights,fine-tune,pi agent (harbor_cli_bench.py --agent pi),v4-hard,0,24,24,24,0.0,0.0,0.0,0.138,0,True,results/v4-hard/pi_inkling2_mini_r2_summary.json
+pi:lfm3-1.7b-base,LFM3-1.7B (base),open-weights,base,pi agent (harbor_cli_bench.py --agent pi),v1-core,22,80,80,80,0.275,0.275,0.1892,0.3814,0,True,results/v1-core/pi_lfm3_1_7b_base_summary.json
+pi:lfm3-1.7b-base,LFM3-1.7B (base),open-weights,base,pi agent (harbor_cli_bench.py --agent pi),v4-hard,0,24,24,24,0.0,0.0,0.0,0.138,0,True,results/v4-hard/pi_lfm3_1_7b_base_summary.json
+pi:omarchy46-lfm3-1.7b-r1,LFM3-1.7B omarchy46-r1,open-weights,fine-tune,pi agent (harbor_cli_bench.py --agent pi),v1-core,4,80,80,80,0.05,0.05,0.0196,0.1216,0,True,results/v1-core/pi_lfm3_1_7b_r1_summary.json
+pi:omarchy46-lfm3-1.7b-r1,LFM3-1.7B omarchy46-r1,open-weights,fine-tune,pi agent (harbor_cli_bench.py --agent pi),v4-hard,0,24,24,24,0.0,0.0,0.0,0.138,0,True,results/v4-hard/pi_lfm3_1_7b_r1_summary.json
+local:qwen4-35b-a3b+r2,Qwen4-35B-A3B + r2 LoRA,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v2-hard,0,30,30,30,0.0,0.0,0.0,0.1135,0,True,results/v2-hard/hard_qwen4_35b_r2_summary.json
+local:qwen4-35b-a3b+r2,Qwen4-35B-A3B + r2 LoRA,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v3-real,0,9,9,9,0.0,0.0,0.0,0.2991,0,True,results/v3-real/v3_qwen4_35b_r2_summary.json
+local:inkling2-mini+r2,Inkling-2-Mini + r2 LoRA,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v1-core,2,33,33,80,0.0606,0.025,0.0168,0.1961,0,False,results/v1-core/inkling2_mini_r2_summary.json
+local:inkling2-mini+r2,Inkling-2-Mini + r2 LoRA,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v2-hard,0,30,30,30,0.0,0.0,0.0,0.1135,0,True,results/v2-hard/hard_inkling2_mini_r2_summary.json
+local:inkling2-mini+r2,Inkling-2-Mini + r2 LoRA,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v3-real,0,9,9,9,0.0,0.0,0.0,0.2991,0,True,results/v3-real/v3_inkling2_mini_r2_summary.json
+local:lfm3-1.7b-r1,LFM3-1.7B omarchy46-r1,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v1-core,0,80,80,80,0.0,0.0,0.0,0.0458,0,True,results/v1-core/lfm3_1_7b_r1_summary.json
+local:lfm3-1.7b-r1,LFM3-1.7B omarchy46-r1,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v2-hard,0,30,30,30,0.0,0.0,0.0,0.1135,0,True,results/v2-hard/hard_lfm3_1_7b_r1_summary.json
+local:lfm3-1.7b-r1,LFM3-1.7B omarchy46-r1,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v3-real,0,9,9,9,0.0,0.0,0.0,0.2991,0,True,results/v3-real/v3_lfm3_1_7b_r1_summary.json
+local:lfm3-1.7b-c5,LFM3-1.7B omarchy46-c5,open-weights,fine-tune,in-process HF runner (harbor_local_runner.py),v2-hard,0,9,9,30,0.0,0.0,0.0,0.2991,0,False,results/v2-hard/hard_lfm3_c5_summary.json
