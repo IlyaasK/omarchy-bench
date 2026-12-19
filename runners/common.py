@@ -59,6 +59,11 @@ class DockerHost:
         return subprocess.run(argv, input=input_text, capture_output=True, text=True,
                               errors="replace", timeout=timeout)
 
+    def run_bytes(self, cmd: str, timeout: int = 120, input_bytes: bytes | None = None):
+        """Run a shell snippet with binary-safe stdin/stdout (used for sanitized tar streams)."""
+        argv = ["ssh", *SSH_OPTS, self.ssh, cmd] if self.ssh else ["bash", "-c", cmd]
+        return subprocess.run(argv, input=input_bytes, capture_output=True, timeout=timeout)
+
     def exec_prefix(self) -> str:
         """Shell prefix that forwards a command string to the Docker host (for ./sbx)."""
         if not self.ssh:

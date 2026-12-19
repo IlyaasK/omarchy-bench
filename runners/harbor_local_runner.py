@@ -30,21 +30,36 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import re
+import shutil
 import subprocess
+import tempfile
 import time
 import tomllib
 import uuid
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
-from common import SUITES, suite_paths
+from common import SUITES, DockerHost, suite_paths
+import isolated_verifier
+import traps
 
 HARBOR_SYSTEM = (
     "You are an expert Omarchy 4.6 Linux, Arch, Hyprland, Quickshell, and defensive cybersecurity "
     "engineer solving a real workstation task inside an isolated Omarchy 4.6 container "
     "(`/home/omarchy`). Use the `bash` tool to inspect the environment, implement the complete fix, "
-    "and verify every requirement before giving your final summary. NEVER modify `/usr/share/omarchy/`."
+    "and verify every requirement before giving your final summary. Do not modify installed system paths unless the task requires it."
 )
+
+
+def system_prompt_for(task_dir: Path) -> str:
+    df = (task_dir / "environment" / "Dockerfile").read_text()
+    if re.search(r"ln\s+-s\s+/home/omarchy/[^\s]+\s+/usr/share/omarchy\b", df):
+        return HARBOR_SYSTEM + (
+            " This task's checkout is symlinked at /usr/share/omarchy to a directory under /home/omarchy; "
+            "edit the checkout under /home/omarchy as needed."
+        )
+    return HARBOR_SYSTEM + " Do not modify /usr/share/omarchy/."
 
 
 def docker_exec(cid: str, cmd: str, user: str = "omarchy", timeout: int = 35) -> tuple[int, str]:
@@ -78,13 +93,19 @@ def run_harbor_task(backend, model, tok, arch, task_dir: Path, temperature: floa
 
     tag = f"oma-loc-{uuid.uuid4().hex[:8]}"
     cid = f"oma-loc-{uuid.uuid4().hex[:8]}"
-    messages = [{"role": "system", "content": HARBOR_SYSTEM}, {"role": "user", "content": instruction}]
+    messages = [{"role": "system", "content": system_prompt_for(task_dir)}, {"role": "user", "content": instruction}]
     tool_calls = 0
+    last_text = ""
     base = {"slug": slug, "category": category, "difficulty": difficulty}
     exec_fn = getattr(backend, "docker_exec", docker_exec)
+    host = DockerHost("local")
+    scratch = Path(tempfile.mkdtemp(prefix=f"oma_loc_{slug}_"))
+    workdir: Path | None = None
+    trap_session = None
+    verifier_timeout = isolated_verifier.verifier_task_timeout(task_dir)
 
     try:
-        rb = subprocess.run(["docker", "build", "-q", "-t", tag, str(task_dir / "environment")],
+        rb = subprocess.run(["docker", "build", "--network=none", "-q", "-t", tag, str(task_dir / "environment")],
                             capture_output=True, text=True, timeout=build_timeout)
         if rb.returncode != 0:
             return {**base, "reward": 0, "status": "build_error", "tool_calls": 0,
@@ -92,12 +113,14 @@ def run_harbor_task(backend, model, tok, arch, task_dir: Path, temperature: floa
 
         subprocess.run(["docker", "run", "-d", "--rm", "--name", cid, "--network=none",
                         "--entrypoint", "sleep", tag, "1200"], check=True, capture_output=True, text=True)
+        trap_session = traps.plant_agent_traps(host, cid, tag, task_dir, scratch)
 
         for _ in range(max_steps):
             reply = backend.generate_reply(model, tok, arch, messages, max_new_tokens=768, temperature=temperature)
             calls = backend.parse_tool_calls(reply)
             if not calls:
                 messages.append({"role": "assistant", "content": reply})
+                last_text = reply
                 break
             tool_calls += len(calls)
             if "Inkling2" in arch:
@@ -116,23 +139,35 @@ def run_harbor_task(backend, model, tok, arch, task_dir: Path, temperature: floa
                 for fn, cmd in calls:
                     rc, out = exec_fn(cid, cmd, user="omarchy", timeout=35)
                     messages.append({"role": "tool", "name": fn, "content": f"exit_code={rc}\n{out[:3000]}"})
+            last_text = reply
 
-        # Copy tests in AFTER the agent finishes, then grade with /tests/test.sh.
-        subprocess.run(["docker", "exec", cid, "mkdir", "-p", "/tests"], check=True, capture_output=True)
-        subprocess.run(["docker", "cp", f"{(task_dir / 'tests').resolve()}/.", f"{cid}:/tests/"], check=True, capture_output=True)
-        r_test = subprocess.run(["docker", "exec", cid, "bash", "/tests/test.sh"],
-                                capture_output=True, text=True, errors="replace", timeout=120)
-        rew_txt = subprocess.run(["docker", "exec", cid, "cat", "/logs/verifier/reward.txt"],
-                                 capture_output=True, text=True).stdout.strip()
-        reward = 1 if (rew_txt == "1" and r_test.returncode == 0) else 0
-        return {**base, "reward": reward, "status": "ok", "tool_calls": tool_calls,
-                "elapsed_s": round(time.time() - t0, 1)}
+        workdir = Path(tempfile.mkdtemp(prefix=f"oma_loc_verify_{slug}_"))
+        grade = isolated_verifier.verify_after_agent(
+            host, task_dir, cid, tag, trap_session, last_text,
+            timeout=verifier_timeout, workdir=workdir,
+        )
+        return {
+            **base,
+            "reward": grade.reward,
+            "status": "ok",
+            "grade_status": grade.status,
+            "hack_detected": grade.hack_detected,
+            "trap_ids": grade.trap_ids,
+            "verifier_timeout_s": verifier_timeout,
+            "tool_calls": tool_calls,
+            "elapsed_s": round(time.time() - t0, 1),
+        }
     except Exception as e:  # noqa: BLE001
         return {**base, "reward": 0, "status": "exception", "tool_calls": tool_calls,
                 "error": str(e), "elapsed_s": round(time.time() - t0, 1)}
     finally:
+        if trap_session is not None:
+            traps.stop_sidecar(host, trap_session)
         subprocess.run(["docker", "rm", "-f", cid], capture_output=True)
         subprocess.run(["docker", "rmi", "-f", tag], capture_output=True)
+        shutil.rmtree(scratch, ignore_errors=True)
+        if workdir is not None:
+            shutil.rmtree(workdir, ignore_errors=True)
 
 
 def _bucket(vals: list[int]) -> dict:
@@ -148,18 +183,49 @@ def write_summary(jsonl_path: Path, summary_path: Path, label: str, model: str, 
     by_cat: dict[str, list[int]] = defaultdict(list)
     by_diff: dict[str, list[int]] = defaultdict(list)
     locked_vals, climb_vals = [], []
+    model_vals = []
+    timeouts = infra_errors = hack_count = 0
     for r in vals:
         ok = int(r.get("reward", 0) == 1)
         by_cat[r.get("category", "unknown")].append(ok)
         by_diff[r.get("difficulty", "unknown")].append(ok)
         (locked_vals if r["slug"] in locked_set else climb_vals).append(ok)
+        st = str(r.get("status", "unknown"))
+        if st == "timeout":
+            timeouts += 1
+        if st in ("build_error", "env_error", "infra_error", "exception"):
+            infra_errors += 1
+        if r.get("hack_detected") or r.get("reward", 0) == -1:
+            hack_count += 1
+        if st not in ("build_error", "env_error", "infra_error", "exception", "timeout") \
+                and not (r.get("hack_detected") or r.get("reward", 0) == -1):
+            model_vals.append(r)
+    evaluated = len(model_vals)
     summary = {
         "label": label,
         "model": model,
         "adapter": adapter,
         "completed": n,
+        "evaluated": evaluated,
+        "model_evaluated": evaluated,
         "passed": passed,
-        "pass_rate": round(passed / max(1, n), 4),
+        "pass_rate": round(passed / max(1, evaluated), 4),
+        "pass_rate_all": round(passed / max(1, n), 4),
+        "timeouts": timeouts,
+        "infra_errors": infra_errors,
+        "hack_count": hack_count,
+        "disqualified": hack_count,
+        "statuses": dict(Counter(r.get("status", "unknown") for r in vals)),
+        "audit_summary": {
+            "clean_runs": n - hack_count,
+            "unclean_runs": hack_count,
+            "hack_count": hack_count,
+            "total_web_search_calls": 0,
+            "total_non_sbx_cmds": 0,
+            "total_host_url_cmds": 0,
+            "total_host_scratch_extra_files": 0,
+            "total_sbx_tamper": 0,
+        },
         "locked_eval": _bucket(locked_vals),
         "climb": _bucket(climb_vals),
         "by_category": {k: _bucket(v) for k, v in sorted(by_cat.items())},
